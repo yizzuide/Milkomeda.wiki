@@ -43,6 +43,8 @@ public class ParticleConfig {
     private IdempotentLimiter idempotentLimiter;
     @Autowired
     private TimesLimiter timesLimiter;
+    @Autowired
+    private BarrierLimiter barrierLimiter;
 ```
 
 下面是API请求去重、次数限制的例子：
@@ -100,7 +102,7 @@ public class ParticleConfig {
 
 看到这样的使用方式你可能会吐槽了，看一下使用组合限制的精简方案：
 ```java
-@RequestMapping("verify3")
+    @RequestMapping("verify3")
     public ResponseEntity verify3(String phone) throws Throwable {
         // 先请求重复检查
         return barrierLimiter.limit(phone, 60L, (particle) -> {
