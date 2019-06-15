@@ -1,24 +1,43 @@
-首先，根据使用需要注册组件
+## 模块说明
+Particle模块是基于Spring Data Redis的封装，提供了以下限制器支持：
+- IdempotentLimiter：去重限制器
+- TimesLimiter: 次数限制器
+- BarrierLimiter：组合限制器，可以装配其它限制器以及执行的顺序（内部采用责任链设计模式）
+
+该模块支持开发者根据自己的业务编写扩展的限制器，需要继承抽象类`LimitHandler`。
+
+## 配置
+在使用注解方式前需要一下配置限制器：
 ```java
 @Configuration
 public class ParticleConfig {
     // 配置次数限制器
     @Bean
     public TimesLimiter timesLimiter() {
-        // 一分钟限制调用3次
+        // 一分钟限制调用3次，这个根据自己业务配置，TimesType支持的时间单位有：秒、分、时、天
         return new TimesLimiter(TimesType.MIN, 3L);
     }
-    // 配置过滤链限制器，IdempotentLimiter为去重限制器，内部已经自动注册了
+
+    // 配置过滤链限制器，IdempotentLimiter为去重限制器，内部已经自动注册过了
     @Bean
     public BarrierLimiter barrierLimiter(IdempotentLimiter idempotentLimiter, TimesLimiter timesLimiter) {
         BarrierLimiter barrierLimiter = new BarrierLimiter();
+        // 这样可以根据自己业务配置自己的扩展限制器，下面配置的限制器链为：idempotentLimiter -> timesLimiter
         barrierLimiter.addLimitHandlerList(Arrays.asList(idempotentLimiter, timesLimiter));
         return barrierLimiter;
     }
 }
 ```
 
-在控制器中注入使用的组件：
+## Particle状态对象
+为了能获得限制器的当前相关状态，在调用限制器的`limit`方法回调参数会传入`Particle`状态对象，该类有以下常用方法：
+- isLimited：boolean类型，用于判断是否被限制了
+- getValue：Object类型，用于获取存放在Redis的值
+- getType：Class类型，用于获取当前限制器类型，只有在使用组合限制器才会用得到
+
+
+## 开始使用
+先在控制器中注入使用的组件：
 ```java
     @Autowired
     private IdempotentLimiter idempotentLimiter;
@@ -26,7 +45,7 @@ public class ParticleConfig {
     private TimesLimiter timesLimiter;
 ```
 
-使用代码级别的调用方式
+下面是API请求去重、次数限制的例子：
 ```java
     @RequestMapping("check")
     public ResponseEntity check(String token) throws Throwable {
@@ -53,7 +72,8 @@ public class ParticleConfig {
         });
     }
 ```
-方法嵌套调用的组合方式
+
+下面不同限制器的嵌套例子：
 ```java
     @RequestMapping("verify")
     public ResponseEntity verify(String phone) throws Throwable {
@@ -74,6 +94,29 @@ public class ParticleConfig {
 
                 return ResponseEntity.ok("发送成功，当前次数：" + p.getValue());
             });
+        });
+    }
+```
+
+看到这样的使用方式你可能会吐槽了，看一下使用组合限制的精简方案：
+```java
+@RequestMapping("verify3")
+    public ResponseEntity verify3(String phone) throws Throwable {
+        // 先请求重复检查
+        return barrierLimiter.limit(phone, 60L, (particle) -> {
+            // 判断是否被限制
+            if (particle.isLimited()) {
+                // 如果是去重限制类型
+                if (particle.getType() == IdempotentLimiter.class) {
+                    return ResponseEntity.status(406).body("请求勿重复请求");
+                } else if (particle.getType() == TimesLimiter.class) {// 次数限制类型
+                    return ResponseEntity.status(406).body("超过使用次数：" + particle.getValue() + "次");
+                }
+            }
+            // 模拟业务处理耗时
+            Thread.sleep(6000);
+
+            return ResponseEntity.ok("发送成功，当前次数：" + particle.getValue());
         });
     }
 ```
