@@ -100,7 +100,7 @@ public class ParticleConfig {
     }
 ```
 
-看到这样的使用方式你可能会吐槽了，看一下使用组合限制的精简方案：
+看到这样的使用方式你可能会吐槽了，看一下使用组合限制器`BarrierLimiter`的精简方案：
 ```java
     @RequestMapping("verify3")
     public ResponseEntity verify3(String phone) throws Throwable {
