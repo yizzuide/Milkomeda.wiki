@@ -37,7 +37,7 @@ public class ParticleConfig {
 - limiterBeanClass（可选）：指定限制器类型，默认为次数限制器
 
 ## Particle状态对象
-在`@Limit`注解时，为了能获得限制器的当前相关状态，需要在请求方法的参数列表里添加`Particle particle`，这个会由Particle模块内部自动注入状态对象，有以下常用方法：
+在`@Limit`注解时，为了能获得限制器的当前相关状态，需要在请求方法的参数列表里添加`Particle particle`，这个会由Particle模块内部自动注入状态对象，该模块有以下常用方法：
 - isLimited：boolean类型，用于判断是否被限制了
 - getValue：Object类型，用于获取存放在Redis的值
 - getType：Class类型，用于获取当前限制器类型，只有在使用组合限制器才会用得到
@@ -90,7 +90,7 @@ public class ParticleConfig {
     }
 ```
 
-开发者可以基于内置组合限制器`BarrierLimiter`灵活装配不同的限制器的验证执行顺序，下面的例子中使用了上面配置的`BarrierLimiter`：
+开发者可以基于内置组合限制器`BarrierLimiter`灵活装配不同的限制器的验证执行顺序，下面的例子中使用了上面配置的`BarrierLimiter`，先限制重复请求，再限制次数：
 ```java
     @RequestMapping("verify2")
     @Limit(name = "user:send", key = "#phone", expire = 60L, limiterBeanClass = BarrierLimiter.class)
