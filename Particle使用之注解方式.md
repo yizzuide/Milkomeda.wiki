@@ -4,7 +4,7 @@ Particle模块是基于Spring Data Redis的封装，提供了以下限制器支�
 - TimesLimiter: 次数限制器
 - BarrierLimiter：组合限制器，可以装配其它限制器以及执行的顺序（内部采用责任链设计模式）
 
-> 该模块支持开发者根据自己的业务编写扩展的限制器，需要继承抽象类`LimitHandler`。
+该模块支持开发者根据自己的业务编写扩展的限制器，需要继承抽象类`LimitHandler`。
 
 ## 配置
 在使用注解方式前需要一下配置限制器：
@@ -29,12 +29,18 @@ public class ParticleConfig {
 }
 ```
 
-## @Limit注解的使用
+## @Limit注解
 注解的使用是直接在请求方法上添加注解`@Limit`，包括了以下属性：
 - name（必填）: 用于生成Redis的key的前辍名
 - key（必填）: 用于获取一个有标识意义的值，并拼装在`name`后面，支持Spring EL表达式、HTTP Header取值
 - expire（根据不同的限制器可选）：Redis的key过期时间，单位为秒，可能有的限制器不需要指定，如：次数限制器（内部有根据时间类型的自动过期机制）
 - limiterBeanClass（可选）：指定限制器类型，默认为次数限制器
+
+## Particle状态对象
+在`@Limit`注解时，为了能获得限制器的当前相关状态，需要在请求方法的参数列表里添加`Particle particle`，这个会由Particle模块内部自动注入状态对象，有以下常用方法：
+- isLimited：boolean类型，用于判断是否被限制了
+- getValue：Object类型，用于获取存放在Redis的值
+- getType：Class类型，用于获取当前限制器类型，只有在使用组合限制器才会用得到
 
 ## 开始使用
 下面是根据用户token来实现该方法请求去重的例子：
