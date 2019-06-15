@@ -37,7 +37,7 @@ public class ParticleConfig {
 - limiterBeanClass（可选）：指定限制器类型，默认为次数限制器
 
 ## Particle状态对象
-在`@Limit`注解时，为了能获得限制器的当前相关状态，需要在请求方法的参数列表里添加`Particle particle`，这个会由Particle模块内部自动注入状态对象，该模块有以下常用方法：
+在`@Limit`注解时，为了能获得限制器的当前相关状态，需要在请求方法的参数列表里添加`Particle particle`，这个会由Particle模块内部自动注入状态对象，该类有以下常用方法：
 - isLimited：boolean类型，用于判断是否被限制了
 - getValue：Object类型，用于获取存放在Redis的值
 - getType：Class类型，用于获取当前限制器类型，只有在使用组合限制器才会用得到
