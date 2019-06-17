@@ -60,11 +60,11 @@ public class ParticleConfig {
     }
 ```
 
-`key`属性支持HTTP请求的Header取值，内建支持的语法：`[]`，以下例子是取`ACCESS_TOKEN`的值：
+`key`属性支持HTTP请求的Header取值，内建支持的语法：`@`，以下例子是取`ACCESS_TOKEN`的值：
 ```java
     @RequestMapping("check3")
     // 注解的方式限制一次请求的重复调用
-    @Limit(name = "user:check", key = "[ACCESS_TOKEN]", expire = 60L)
+    @Limit(name = "user:check", key = "@ACCESS_TOKEN", expire = 60L)
     public ResponseEntity check3(Particle particle/*这个状态值自动注入*/) throws Throwable {
         // 判断是否被限制
         if (particle.isLimited()) {
