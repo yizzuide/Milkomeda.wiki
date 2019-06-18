@@ -33,7 +33,7 @@ public class ParticleConfig {
 注解的使用是直接在请求方法上添加注解`@Limit`，包括了以下属性：
 - name（必填）: 用于生成Redis的key的前辍名
 - key（必填）: 用于获取一个有标识意义的值，并拼装在`name`后面，支持Spring EL表达式、HTTP Header取值
-- expire（根据不同的限制器可选）：Redis的key过期时间，单位为秒，可能有的限制器不需要指定，如：次数限制器（内部有根据时间类型的自动过期机制）
+- expire（根据不同的限制器可选）：Redis的key过期时间，单位为秒，默认为-1，可能有的限制器不需要指定，如：次数限制器（内部有根据时间类型的自动过期机制）
 - limiterBeanName（可选）：指定限制器的Bean名，默认为""，如果有值则优化级比`limiterBeanClass`高
 - limiterBeanClass（可选）：指定限制器的Bean类型，默认为`IdempotentLimiter`
 
