@@ -61,7 +61,7 @@ public class ParticleConfig {
     }
 ```
 
-`key`属性支持HTTP请求的Header取值，内建支持的语法：`@`，以下例子是取`ACCESS_TOKEN`的值：
+`key`属性支持HTTP请求的Header取值，使用的语法：`@`，如：
 ```java
     @RequestMapping("check3")
     // 注解的方式限制一次请求的重复调用
