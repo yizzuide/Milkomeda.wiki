@@ -34,7 +34,7 @@ public class ParticleConfig {
 - name（必填）: 用于生成Redis的key的前辍名
 - key（必填）: 用于获取一个有标识意义的值，并拼装在`name`后面，支持Spring EL表达式、HTTP Header取值
 - expire（根据不同的限制器可选）：Redis的key过期时间，单位为秒，可能有的限制器不需要指定，如：次数限制器（内部有根据时间类型的自动过期机制）
-- limiterBeanClass（可选）：指定限制器类型，默认为次数限制器
+- limiterBeanClass（可选）：指定限制器类型，默认为`IdempotentLimiter`
 
 ## Particle状态对象
 在`@Limit`注解时，为了能获得限制器的当前相关状态，需要在请求方法的参数列表里添加`Particle particle`，这个会由Particle模块内部自动注入状态对象，该类有以下常用方法：
