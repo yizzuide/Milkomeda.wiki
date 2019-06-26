@@ -47,7 +47,8 @@ public class ParticleConfig {
 ## 开始使用
 先在控制器中注入使用的组件：
 ```java
-    @Autowired
+    // 注意：由于配置了限制器链，就有了两个去重限制器，这里使用@Resource按Bean名注入
+    @Resource
     private IdempotentLimiter idempotentLimiter;
     @Autowired
     private TimesLimiter timesLimiter;
