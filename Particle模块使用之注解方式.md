@@ -26,7 +26,7 @@ public class ParticleConfig {
         return new IdempotentLimiter();
     }
 
-    // 下面配置的限制器链为：idempotentLimiter -> timesLimiter
+    // 下面配置的限制器链为：linkIdempotentLimiter -> timesLimiter
     @Bean
     public BarrierLimiter barrierLimiter(IdempotentLimiter linkIdempotentLimiter,
                                          TimesLimiter timesLimiter) {
@@ -55,8 +55,9 @@ public class ParticleConfig {
 下面是根据用户token来实现该方法请求去重的例子：
 ```java
     @RequestMapping("check2")
-    // 注解的方式限制一次请求的重复调用，如果业务执行超过60秒则自动过期
-    @Limit(name = "user:check", key = "#token", expire = 60L)
+    // 注解的方式限制一次请求的重复调用（注：'#'为Spring EL表达式）
+    // 注意：由于配置了限制器链，就有了两个去重限制器，由于框架内部根据类型查找，这里需要通过limiterBeanName指定
+    @Limit(name = "user:check", key = "#token", expire = 60L, limiterBeanName = "idempotentLimiter")
     public ResponseEntity check2(String token, Particle particle/*这个状态值自动注入*/) throws Throwable {
         log.info("check2: token={}", token);
         // 判断是否被限制
@@ -72,15 +73,19 @@ public class ParticleConfig {
 `key`属性支持HTTP请求的Header取值，使用的语法：`@`，如：
 ```java
     @RequestMapping("check3")
-    // 注解的方式限制一次请求的重复调用
-    @Limit(name = "user:check", key = "@ACCESS_TOKEN", expire = 60L)
+    // 注解的方式限制一次请求的重复调用（注：@用于取HTTP请求header里的值）
+    // 注意：由于配置了限制器链，就有了两个去重限制器，由于框架内部根据类型查找，这里需要通过limiterBeanName指定
+    @Limit(name = "user:check", key = "@Token", expire = 60L, limiterBeanName = "idempotentLimiter")
     public ResponseEntity check3(Particle particle/*这个状态值自动注入*/) throws Throwable {
         // 判断是否被限制
+        log.info("limited: {}", particle.isLimited());
         if (particle.isLimited()) {
             return ResponseEntity.status(406).body("请求勿重复请求");
         }
+        
         // 模拟业务处理耗时
         Thread.sleep(5000);
+        
         return ResponseEntity.ok("ok");
     }
 ```
