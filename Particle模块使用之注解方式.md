@@ -20,12 +20,18 @@ public class ParticleConfig {
         return new TimesLimiter(TimesType.MIN, 3L);
     }
 
+    // 注意：这里的`IdempotentLimiter`需要再创建一份用于限制器链组装，防止污染框架自动注册的对象
+    @Bean("linkIdempotentLimiter")
+    public IdempotentLimiter linkIdempotentLimiter() {
+        return new IdempotentLimiter();
+    }
+
     // 下面配置的限制器链为：idempotentLimiter -> timesLimiter
     @Bean
-    public BarrierLimiter barrierLimiter(TimesLimiter timesLimiter) {
+    public BarrierLimiter barrierLimiter(IdempotentLimiter linkIdempotentLimiter,
+                                         TimesLimiter timesLimiter) {
         BarrierLimiter barrierLimiter = new BarrierLimiter();
-        // 注意：这里的`IdempotentLimiter`需要再创建一份，防止污染框架自动注册的对象
-        barrierLimiter.addLimitHandlerList(Arrays.asList(new IdempotentLimiter(), timesLimiter));
+        barrierLimiter.addLimitHandlerList(Arrays.asList(linkIdempotentLimiter, timesLimiter));
         return barrierLimiter;
     }
 }
