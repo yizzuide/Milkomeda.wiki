@@ -26,7 +26,7 @@ public class ParticleConfig {
         return new IdempotentLimiter();
     }
 
-    // 下面配置的限制器链为：idempotentLimiter -> timesLimiter
+    // 下面配置的限制器链为：linkIdempotentLimiter -> timesLimiter
     @Bean
     public BarrierLimiter barrierLimiter(IdempotentLimiter linkIdempotentLimiter,
                                          TimesLimiter timesLimiter) {
