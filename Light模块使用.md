@@ -69,6 +69,7 @@ private LightCache<?, APIProduct> productAPILightCache;
 
 public APIProduct getProduct(Long platformProductId) {
         String key = "platform:product:{PRODUCTID}".replace("{PRODUCTID}",platformProductId.toString());
+        // 直接尝试从内存获取
         APIProduct productAPI = productAPILightCache.get(key).getData();
         if (productAPI == null) {
             // 从数据库查询（可能耗时20ms左右）
