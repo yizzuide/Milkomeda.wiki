@@ -39,11 +39,13 @@ public class Config {
 ```java
 Spot<Pillar<Map<String, String>, ReturnData>, PayEntity> spot = lightCache.get(type);
 if (spot == null) {
+   // 这里使用了Pillar模块，用于业务if/else分流，如果不能理解就当作Object理解就行
    Pillar<Map<String, String>, ReturnData> pillar = pillarExecutor.getPillars(pillarType).get(0);
    // 模拟从数据库查找
    PayEntity payEntity = payService.get(type);
    spot = new Spot<>(pillar, payEntity);
    lightCache.set(type, spot);
 }
+// 下面的业务就可以使用spot的业务数据了
 ```
 
