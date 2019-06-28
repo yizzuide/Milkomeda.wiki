@@ -71,7 +71,7 @@ public APIProduct getProduct(Long platformProductId) {
         String key = "platform:product:{PRODUCTID}".replace("{PRODUCTID}",platformProductId.toString());
         APIProduct productAPI = productAPILightCache.get(key).getData();
         if (productAPI == null) {
-            // 从数据库查询
+            // 从数据库查询（可能耗时20ms左右）
             productAPI = productAPIService.queryByProductId(platformProductId);
             if (productAPI != null) {
                 // 缓存方式： 一级缓存（内存，默认缓存64个，使用热点旧数据丢弃策略） -> 二级缓存（Redis）
