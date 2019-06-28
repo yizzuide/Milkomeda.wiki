@@ -8,7 +8,7 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓�
 > 为什么只有一级缓存有数据丢弃方案？因为每个服务运行的内存有限，过早的旧数据浪费内存，而二级缓存支持分布式扩展
 
 ## 核心API之LightCache
-`LightCache<V,E>`提供了存储映射型数据，`V`代表视图数据，`E`为业务数据（如：实体类POJO），如果开发者只需要存储业务数据，可设置为`LightCache<?, Entity>`，设置缓存数据通过`set(new Spot<?, Entity>())`。
+`LightCache<V,E>`提供了存储映射型数据，`V`代表视图数据，`E`为业务数据（如：实体类POJO），如果开发者只需要存储业务数据，可设置为`LightCache<?, Entity>`，设置缓存数据通过`set(new Spot<>(entity实例))`。
 - `void set(String key, Spot<V, E> spot)`: 设置缓存数据。
 - `Spot<V, E> get(String key)`: 获取缓存数据。
 
@@ -46,6 +46,40 @@ if (spot == null) {
    spot = new Spot<>(pillar, payEntity);
    lightCache.set(type, spot);
 }
-// 下面的业务就可以使用spot的业务数据了
+// 业务就可以使用spot的业务数据了
 ```
+
+下面的部分代码来自真实业务，只缓存业务数据，用于抽象平台的信息匹配，配置如下：
+```java
+@Configuration
+public class Config {
+    // 给这个注册的Bean取个名，这样可以针对不同的业务匹配不同的缓存实例
+    @Bean("productAPILightCache")
+    public LightCache<?, APIProduct> productAPILightCache() {
+        return new LightCache<>();
+    }
+}
+```
+
+接下来通过产品标识，获取SaaS服务下的其它平台信息：
+```java
+// 使用@Resource能通过字段名找到bean名为productAPILightCache
+@Resource
+private LightCache<?, APIProduct> productAPILightCache;
+
+public APIProduct getProduct(Long platformProductId) {
+        String key = "platform:product:{PRODUCTID}".replace("{PRODUCTID}",platformProductId.toString());
+        APIProduct productAPI = productAPILightCache.get(key).getData();
+        if (productAPI == null) {
+            // 从数据库查询
+            productAPI = productAPIService.queryByProductId(platformProductId);
+            if (productAPI != null) {
+                // 缓存方式： 一级缓存（内存，默认缓存64个，使用热点旧数据丢弃策略） -> 二级缓存（Redis）
+               productAPILightCache.set(key, new Spot<>(productAPI));
+            }
+        }
+        return productAPI;
+    }
+```
+
 
