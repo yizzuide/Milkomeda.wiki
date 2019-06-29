@@ -37,15 +37,15 @@ public class Config {
 
 带视图数据的缓存使用方式：
 ```java
-Spot<Pillar<Map<String, String>, ReturnData>, PayEntity> spot = lightCache.get(type);
-if (spot == null) {
-   // 这里使用了Pillar模块，用于业务if/else分流，如果不能理解就当作Object理解就行
-   Pillar<Map<String, String>, ReturnData> pillar = pillarExecutor.getPillars(pillarType).get(0);
-   // 模拟从数据库查找
-   PayEntity payEntity = payService.get(type);
-   spot = new Spot<>(pillar, payEntity);
-   lightCache.set(type, spot);
-}
+    Spot<Pillar<Map<String, String>, ReturnData>, PayEntity> spot = lightCache.get(type);
+    if (spot == null) {
+       // 这里使用了Pillar模块，用于业务if/else分流，如果不能理解就当作Object理解就行
+       Pillar<Map<String, String>, ReturnData> pillar = pillarExecutor.getPillars(pillarType).get(0);
+       // 模拟从数据库查找
+       PayEntity payEntity = payService.get(type);
+       spot = new Spot<>(pillar, payEntity);
+       lightCache.set(type, spot);
+    }
 // 业务就可以使用spot的业务数据了
 ```
 
@@ -63,11 +63,11 @@ public class Config {
 
 接下来通过产品标识，获取SaaS服务下的其它平台信息：
 ```java
-// 使用@Resource能通过字段名找到bean名为productAPILightCache
-@Resource
-private LightCache<?, APIProduct> productAPILightCache;
+    // 使用@Resource能通过字段名找到bean名为productAPILightCache
+    @Resource
+    private LightCache<?, APIProduct> productAPILightCache;
 
-public APIProduct getProduct(Long platformProductId) {
+    public APIProduct getProduct(Long platformProductId) {
         String key = "platform:product:{PRODUCTID}".replace("{PRODUCTID}",platformProductId.toString());
         // 直接尝试从内存获取
         Spot<?, APIProduct> spot = productAPILightCache.get(key);
