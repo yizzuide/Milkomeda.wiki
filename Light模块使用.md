@@ -8,7 +8,7 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓�
 > 为什么只有一级缓存有数据丢弃方案？因为每个服务运行的内存有限，过早的旧数据浪费内存，而二级缓存支持分布式扩展
 
 ## 核心API之LightCache
-`LightCache<V,E>`提供了存储映射型数据，`V`代表视图数据，`E`为业务数据（如：实体类POJO），如果开发者只需要存储业务数据，可设置为`LightCache<?, Entity>`，设置缓存数据通过`set(new Spot<>(entity实例))`。
+`LightCache<V,E>`提供了存储映射型数据，`V`代表视图数据，`E`为业务数据（如：实体类POJO），如果开发者只需要存储业务数据，可设置为`LightCache<?, Entity>`，设置缓存数据通过`set("key", new Spot<>(entity实例))`。
 - `void set(String key, Spot<V, E> spot)`: 设置缓存数据。
 - `Spot<V, E> get(String key)`: 获取缓存数据。
 
@@ -70,15 +70,19 @@ private LightCache<?, APIProduct> productAPILightCache;
 public APIProduct getProduct(Long platformProductId) {
         String key = "platform:product:{PRODUCTID}".replace("{PRODUCTID}",platformProductId.toString());
         // 直接尝试从内存获取
-        APIProduct productAPI = productAPILightCache.get(key).getData();
-        if (productAPI == null) {
-            // 从数据库查询（可能耗时20ms左右）
-            productAPI = productAPIService.queryByProductId(platformProductId);
-            if (productAPI != null) {
-                // 缓存方式： 一级缓存（内存，默认缓存64个，使用热点旧数据丢弃策略） -> 二级缓存（Redis）
-               productAPILightCache.set(key, new Spot<>(productAPI));
-            }
+        Spot<?, APIProduct> spot = productAPILightCache.get(key);
+        if (spot != null) {
+            return spot.getData();
         }
+
+        // 从数据库查询
+        APIProduct productAPI = productAPIService.queryByProductId(platformProductId);
+        if (productAPI == null) {
+            log.info("ProductOrderAPI:- 平台产品id={}，在我方数据库中未找到记录", platformProductId);
+            throw new SdException(SdErrorCode.RECORD_IS_NOT_EXISTS, "该平台产品未在我方库中录入，查询失败！");
+        }
+        // 缓存方式： 一级缓存（内存，默认缓存64个，超出时使用热点旧数据丢弃策略） -> 二级缓存（Redis）
+        productAPILightCache.set(key, new Spot<>(productAPI));
         return productAPI;
     }
 ```
