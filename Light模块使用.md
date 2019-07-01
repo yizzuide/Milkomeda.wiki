@@ -11,8 +11,7 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓�
 `Cache<V,E>`是一个接口，`LightCache<V,E>`作为默认实现的具体类，`LightCache<V,E>`提供了存储映射型数据，`V`代表标识数据，`E`为业务数据（如：实体类POJO），以下是最常用的方法：
 - `void set(String key, Spot<V, E> spot)`: 设置缓存数据。
 - `Spot<V, E> get(String key, Class<V> vClazz, Class<E> eClazz)`: 获取缓存数据。
-
-如果开发者只需要存储业务数据，可设置为`LightCache<?, Entity>`，设置缓存数据通过`set("key", new Spot<>(entity实例))`。
+- `Spot<V, E> get(String key, TypeReference<V> vTypeRef, TypeReference<E> eTypeRef)`: 支持复杂泛型的获取缓存数据。
 
 注意：对于不同的缓存数据，key不要重复，如果重复会替换旧数据。
 
@@ -20,7 +19,7 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓�
 先来看一个带标识数据的使用，先进行一下配置（该模块没有自动注册，因为缓存的数据类型需要开发者提供）：
 ```java
     @Bean("lightCache")
-    public LightCache<String, Order> lightCache() {
+    public Cache<String, Order> lightCache() {
         LightCache<String, Order> lightCache = new LightCache<>();
         // 设置一级缓存个数，默认为64
 //        lightCache.setL1MaxCount(64);
@@ -34,7 +33,7 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓�
     }
 ```
 
-在控制器中使用的例子：
+在控制器中使用缓存（这个例子举得不是很好，订单容易变动，一般缓存一些不容易修改的数据）：
 ```java
 @RestController
 @RequestMapping("order")
@@ -64,39 +63,3 @@ public class OrderController {
     }
 }
 ```
-
-下面是一个不带标识数据的例子，部分来自真实的业务，同样先配置：
-```java
-    @Bean("productAPILightCache")
-    public LightCache<?, APIProduct> lightCache() {
-        return new LightCache<>();
-    }
-```
-
-接下来通过产品标识，获取SaaS服务下的其它平台信息：
-```java
-    // 使用@Resource能通过字段名找到bean名为productAPILightCache
-    @Resource
-    private LightCache<?, APIProduct> productAPILightCache;
-
-    public APIProduct getProduct(Long platformProductId) {
-        String key = "platform:product:{PRODUCTID}".replace("{PRODUCTID}",platformProductId.toString());
-        // 直接尝试从内存获取
-        Spot<?, APIProduct> spot = productAPILightCache.get(key);
-        if (spot != null) {
-            return spot.getData();
-        }
-
-        // 从数据库查询
-        APIProduct productAPI = productAPIService.queryByProductId(platformProductId);
-        if (productAPI == null) {
-            log.info("ProductOrderAPI:- 平台产品id={}，在我方数据库中未找到记录", platformProductId);
-            throw new SdException(SdErrorCode.RECORD_IS_NOT_EXISTS, "该平台产品未在我方库中录入，查询失败！");
-        }
-        // 缓存方式： 一级缓存（内存，默认缓存64个，超出时使用热点旧数据丢弃策略） -> 二级缓存（Redis）
-        productAPILightCache.set(key, new Spot<>(productAPI));
-        return productAPI;
-    }
-```
-
-
