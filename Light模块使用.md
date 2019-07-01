@@ -17,8 +17,61 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓�
 注意：对于不同的缓存数据，key不要重复，如果重复会替换旧数据。
 
 ## 开始使用
-下面是一个带标识数据的使用，先进行一下配置（该模块没有自动注册，因为缓存的数据类型需要开发者提供）：
+先来看一个带标识数据的使用，先进行一下配置（该模块没有自动注册，因为缓存的数据类型需要开发者提供）：
+```java
+    @Bean("lightCache")
+    public LightCache<String, Order> lightCache() {
+        LightCache<String, Order> lightCache = new LightCache<>();
+        // 设置一级缓存个数，默认为64
+//        lightCache.setL1MaxCount(64);
+        // 设置一级缓存超出后丢弃的百分比，默认为0.1
+        lightCache.setL1DiscardPercent(.3F);
+        // 设置丢弃策略，默认为HotDiscard（丢弃低频热点），可选TimelineDiscard（丢弃旧时间线数据）
+//        lightCache.setDiscardStrategy(new TimelineDiscard<>());
+        // 设置只存储到一级缓存，默认为false
+//        lightCache.setOnlyCacheL1(false);
+        return lightCache;
+    }
+```
 
+在控制器中使用的例子：
+```java
+@RestController
+@RequestMapping("order")
+public class OrderController {
+
+    @Resource
+    private Cache<String, Order> lightCache;
+
+    @Resource
+    private OrderService orderService;
+
+    @RequestMapping("detail")
+    public Order detail(String id) {
+        // 设置缓存key
+        String key = "order:" + id;
+        // Spot<String, Order> spot = lightCache.get(key, String.class, Order.class);
+        // 使用TypeReference支持的泛型更加强大，只是在当前简单的例子看不出来，如：TypeReference<List<Page<User>>>
+        Spot<String, Order> spot = lightCache.get(key, new TypeReference<String>() {}, new TypeReference<Order>() {});
+        if (spot == null) {
+            // 从数据库获取
+            Order order = orderService.findById(id);
+            spot = new Spot<>(id, order);
+            lightCache.set(key, spot);
+            return order;
+        }
+        return spot.getData();
+    }
+}
+```
+
+下面是一个不带标识数据的例子，部分来自真实的业务，同样先配置：
+```java
+    @Bean("productAPILightCache")
+    public LightCache<?, APIProduct> lightCache() {
+        return new LightCache<>();
+    }
+```
 
 接下来通过产品标识，获取SaaS服务下的其它平台信息：
 ```java
