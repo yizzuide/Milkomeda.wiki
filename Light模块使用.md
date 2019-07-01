@@ -5,61 +5,20 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓�
 
 该模块支持开发者扩展自己的丢弃方案，如果是通过排行来扩展，可以继承抽象类`SortDiscard`，更灵活的方式请实现`Discard`接口。
 
-> 为什么只有一级缓存有数据丢弃方案？因为每个服务运行的内存有限，过早的旧数据浪费内存，而二级缓存支持分布式扩展
+> 为什么只有一级缓存有数据丢弃方案？因为一级缓存会在内存中创建一个缓存池，而服务器的内存是有限的，所以不适合缓存太多。
 
-## 核心API之LightCache
-`LightCache<V,E>`提供了存储映射型数据，`V`代表视图数据，`E`为业务数据（如：实体类POJO），如果开发者只需要存储业务数据，可设置为`LightCache<?, Entity>`，设置缓存数据通过`set("key", new Spot<>(entity实例))`。
+## 核心API
+`Cache<V,E>`是一个接口，`LightCache<V,E>`作为默认实现的具体类，`LightCache<V,E>`提供了存储映射型数据，`V`代表标识数据，`E`为业务数据（如：实体类POJO），以下是最常用的方法：
 - `void set(String key, Spot<V, E> spot)`: 设置缓存数据。
-- `Spot<V, E> get(String key)`: 获取缓存数据。
+- `Spot<V, E> get(String key, Class<V> vClazz, Class<E> eClazz)`: 获取缓存数据。
+
+如果开发者只需要存储业务数据，可设置为`LightCache<?, Entity>`，设置缓存数据通过`set("key", new Spot<>(entity实例))`。
 
 注意：对于不同的缓存数据，key不要重复，如果重复会替换旧数据。
 
 ## 开始使用
-下面是一个带视图数据的使用，先进行一下配置（该模块没有自动注册，因为缓存的数据类型需要开发者提供）：
-```java
-@Configuration
-public class Config {
-    @Bean
-    public LightCache<Pillar<Map<String, String>, ReturnData>, PayEntity> lightCache() {
-        LightCache<Pillar<Map<String, String>, ReturnData>, PayEntity> lightCache = new LightCache<>();
-        // 设置一级缓存个数，默认为64
-//        lightCache.setL1MaxCount(64);
-        // 设置一级缓存超出后丢弃的百分比，默认为0.1
-//        lightCache.setL1DiscardPercent(0.1F);
-        // 设置丢弃策略，默认为HotDiscard（丢弃低频热点），可选TimelineDiscard（丢弃旧时间线数据）
-        lightCache.setDiscardStrategy(new TimelineDiscard<>());
-        // 只存储到一级缓存，默认为false
-//        lightCache.setOnlyCacheL1(false);
-        return lightCache;
-    }
-}
-```
+下面是一个带标识数据的使用，先进行一下配置（该模块没有自动注册，因为缓存的数据类型需要开发者提供）：
 
-带视图数据的缓存使用方式：
-```java
-    Spot<Pillar<Map<String, String>, ReturnData>, PayEntity> spot = lightCache.get(type);
-    if (spot == null) {
-       // 这里使用了Pillar模块，用于业务if/else分流，如果不能理解就当作Object理解就行
-       Pillar<Map<String, String>, ReturnData> pillar = pillarExecutor.getPillars(pillarType).get(0);
-       // 模拟从数据库查找
-       PayEntity payEntity = payService.get(type);
-       spot = new Spot<>(pillar, payEntity);
-       lightCache.set(type, spot);
-    }
-// 业务就可以使用spot的业务数据了
-```
-
-下面的部分代码来自真实业务，只缓存业务数据，用于SaaS服务下合作平台的信息匹配，配置如下：
-```java
-@Configuration
-public class Config {
-    // 给这个注册的Bean取个名，这样可以针对不同的业务匹配不同的缓存实例
-    @Bean("productAPILightCache")
-    public LightCache<?, APIProduct> productAPILightCache() {
-        return new LightCache<>();
-    }
-}
-```
 
 接下来通过产品标识，获取SaaS服务下的其它平台信息：
 ```java
