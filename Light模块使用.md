@@ -8,7 +8,7 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓�
 > 为什么只有一级缓存有数据丢弃方案？因为一级缓存会在内存中创建一个缓存池，而服务器的内存是有限的，所以不适合缓存太多。
 
 ## 核心API
-`Cache<V,E>`是一个接口，`LightCache<V,E>`作为默认实现的具体类，`LightCache<V,E>`提供了存储映射型数据，`V`代表标识数据，`E`为业务数据（如：实体类POJO），以下是最常用的方法：
+`Cache<V,E>`是一个接口，`LightCache<V,E>`作为默认实现的具体类，提供了存储映射型数据，`V`代表标识数据，`E`为业务数据（如：实体类POJO），缓存数据以`Spot<V, E>`封装，以下是最常用的方法：
 - `void set(String key, Spot<V, E> spot)`: 设置缓存数据。
 - `Spot<V, E> get(String key, Class<V> vClazz, Class<E> eClazz)`: 获取缓存数据。
 - `Spot<V, E> get(String key, TypeReference<V> vTypeRef, TypeReference<E> eTypeRef)`: 支持复杂泛型的获取缓存数据。
