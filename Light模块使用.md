@@ -50,22 +50,21 @@ public class OrderController {
     private OrderService orderService;
 
     @RequestMapping("detail")
-    public Order detail(String id) {
+    public Order detail(String orderId) {
         // 设置缓存key
-        String key = "order:" + id;
+        String key = "order:" + orderId;
         // Spot<String, Order> spot = lightCache.get(key, String.class, Order.class);
         // 使用TypeReference支持的泛型更加强大，只是在当前简单的例子看不出来，如：TypeReference<List<Page<User>>>
         Spot<String, Order> spot = lightCache.get(key, new TypeReference<String>() {}, new TypeReference<Order>() {});
         if (spot == null) {
             // 从数据库获取
-            Order order = orderService.findById(id);
-            spot = new Spot<>(id, order);
+            Order order = orderService.findById(orderId);
+            spot = new Spot<>(orderId, order);
             lightCache.set(key, spot);
             return order;
         }
         return spot.getData();
     }
-}
 ```
 
 下面让我们应用上超级缓存，先在应用前的作一些准备工作，我们通过Spring MVC拦截器在使用超级缓存来存储参数：
@@ -134,8 +133,8 @@ public class OrderController {
     @Resource
     private OrderService orderService;
 
-    @RequestMapping("detail")
-    public Order detail(String orderId) {
+    @RequestMapping("detail2")
+    public Order detail2(String orderId) {
         // 方案一：从超级缓存中获取，内存指针引用即可返回（耗时为O(1)，速度快到不能再快）
         Spot<String, Order> fastSpot = lightCache.get();
         if (fastSpot == null) {
