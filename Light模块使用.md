@@ -68,7 +68,7 @@ public class OrderController {
 }
 ```
 
-应用超级缓存前的准备，我们通过Spring MVC拦截器在使用超级缓存来存储参数：
+下面让我们应用上超级缓存，先在应用前的作一些准备工作，我们通过Spring MVC拦截器在使用超级缓存来存储参数：
 ```java
 @Component
 public class RequestInterceptor implements HandlerInterceptor {
@@ -122,7 +122,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 }
 ```
 
-下面是应用超级缓存后的使用方式：
+应用超级缓存后的使用方式：
 ```java
 @RestController
 @RequestMapping("order")
