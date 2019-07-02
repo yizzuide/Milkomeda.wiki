@@ -5,17 +5,36 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，支持多�
 
 该模块内部所做的优化工作：
 - 如果应用超级缓存（超级缓存是可选的），由于超级缓存和一级缓存在同一内存，所以内部采用了缓存池的技术，超级缓存先到一级缓存（缓存池）取，没有再创建并放入一级缓存。
-- 开发者只需关心设置什么丢弃方案即可，最终这个方案需要的状态数据由模块来自动转型，所以开发者只需要创建`Spot`(缓存数据的封装类），对于模块提供的子类型交由内部管理。
+- 开发者只需关心设置什么丢弃方案即可，最终这个方案需要的状态数据由模块来自动转型。
 
 该模块支持开发者扩展自己的一级缓存丢弃方案，如果是通过排行来扩展，可以继承抽象类`SortDiscard`，更灵活的方式请实现`Discard`接口。
 
 > 为什么只有一级缓存有数据丢弃方案？因为一级缓存会在内存中创建一个缓存池，而服务器的内存是有限的，所以不适合缓存太多。
 
 ## 核心API
+### Cache接口
 `Cache<V,E>`是一个接口，`LightCache<V,E>`作为默认实现的具体类，提供了存储映射型数据，`V`代表标识数据，`E`为业务数据（如：实体类POJO），缓存数据以`Spot<V, E>`封装，以下是最常用的方法：
 - `void set(String key, Spot<V, E> spot)`: 设置缓存数据。
 - `Spot<V, E> get(String key, Class<V> vClazz, Class<E> eClazz)`: 获取缓存数据。
 - `Spot<V, E> get(String key, TypeReference<V> vTypeRef, TypeReference<E> eTypeRef)`: 支持复杂泛型的获取缓存数据。
+
+### CacheHelper
+这是`Cache`API接口的帮助类，提供非常方便的方法，内部自动设置设置缓存，支持简单泛型和复杂数据泛型，有以下关键方法：
+```java
+ // 支持一级缓存、二级缓存，参数列表：缓存实例，标识Class，数据Class，标识对象，缓存key生成器，缓存数据生成器
+ <V, E> E get(Cache<V, E> cache, Class<V> vClazz, Class<E> eClazz, V id,
+                                Function<V, String> keyGenerator, Function<V, E> dataGenerator);
+ // 支持超级缓存、一级缓存、二缓存，参数列表：缓存实例，标识Class，数据Class，缓存key生成器，缓存数据生成器
+ <V, E> E get(Cache<V, E> cache, Class<V> vClazz, Class<E> eClazz,
+                                Function<V, String> keyGenerator, Function<V, E> dataGenerator);
+
+// 下面两个方法与上面区别是替换成TypeReference
+<V, E> E get(Cache<V, E> cache, TypeReference<V> vTypeRef, TypeReference<E> eTypeRef,
+                                V id, Function<V, String> keyGenerator, Function<V, E> dataGenerator)
+
+<V, E> E get(Cache<V, E> cache, TypeReference<V> vTypeRef, TypeReference<E> eTypeRef,
+                                Function<V, String> keyGenerator, Function<V, E> dataGenerator)
+```
 
 注意：对于不同的缓存数据，key不要重复，如果重复会替换旧数据。
 
