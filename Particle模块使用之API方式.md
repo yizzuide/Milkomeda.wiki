@@ -1,3 +1,6 @@
+## 依赖版本
+*1.5.0+*
+
 ## 模块说明
 Particle模块是基于Spring Data Redis的封装，提供了以下限制器支持：
 - IdempotentLimiter：去重限制器
