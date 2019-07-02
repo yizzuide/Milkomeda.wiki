@@ -104,16 +104,16 @@ public class PayController {
 
     /**
      * 第三方平台银行卡预支付
-     * @param params type 支付类型
+     * @param params type 支付类型：1支付，2充值
      * @return ReturnData
      */
     @RequestMapping("bankcardPrepay")
     public ResponseEntity<ReturnData> bankcardPrepay(@RequestParam Map<String, String> params) {
         String type = params.get("type");
-        // 匹配标识符
+        // 获取匹配标识符
         String pillarType = PillarRecognizer.typeOf(TradeType.values(), type);
 
-        // 直接获得 Pillar 处理单元柱类型名
+        // 创建返回对象
         ReturnData returnData = new ReturnData();
         if (pillarType == null) {
             returnData.setCode("400");
