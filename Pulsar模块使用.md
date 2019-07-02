@@ -4,7 +4,7 @@
 ## 模块说明
 Pulsar模块基于Spring MVC框架，用于请求推迟响应、快速超时返回，封装以下两个技术：
 - `WebAsyncTask`：在控制器请求方法使用异步线程运行，并释放服务器的请求线程（默认，然而很少使用）。
-- `DeferredResult`：该方式在返回数据上更加灵活，不会在在控制器请求方法开启，也会释放服务器的请求线程，使用案例如：携程开源的`Apollo `。
+- `DeferredResult`：该方式在返回数据上更加灵活，不会在控制器请求方法开启新线程，也会释放服务器的请求线程，使用案例如：携程开源的`Apollo `。
 
 ## 配置
 该模块需要Spring MVC异步和线程池的支持：
@@ -117,7 +117,7 @@ public class QueueListener implements ApplicationListener<ContextRefreshedEvent>
         // 直接返回响应
 //        return ResponseEntity.ok("OK");
 
-        // 延迟返回响应方式
+        // 延迟返回响应方式，`defer`方法会开启新线程，使用的Spring MVC配置的线程池
         return PulsarHolder.defer(() -> ResponseEntity.ok("OK"), pulsarDeferredResult);
     }
 ```
