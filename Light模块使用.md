@@ -48,23 +48,14 @@ public class OrderController {
 
     @Resource
     private OrderService orderService;
-
+    
     @RequestMapping("detail")
     public Order detail(String orderId) {
-        // 设置缓存key
-        String key = "order:" + orderId;
-        // Spot<String, Order> spot = lightCache.get(key, String.class, Order.class);
+//        return CacheHelper.get(lightCache, String.class, Order.class, orderId, (id) -> "order:" + id, (id) -> orderService.findById(id));
         // 使用TypeReference支持的泛型更加强大，只是在当前简单的例子看不出来，如：TypeReference<List<Page<User>>>
-        Spot<String, Order> spot = lightCache.get(key, new TypeReference<String>() {}, new TypeReference<Order>() {});
-        if (spot == null) {
-            // 从数据库获取
-            Order order = orderService.findById(orderId);
-            spot = new Spot<>(orderId, order);
-            lightCache.set(key, spot);
-            return order;
-        }
-        return spot.getData();
+        return CacheHelper.get(lightCache, new TypeReference<String>() {}, new TypeReference<Order>() {}, orderId, (id) -> "order:" + id, (id) -> orderService.findById(id));
     }
+}
 ```
 
 下面让我们应用上超级缓存，先在应用前的作一些准备工作，我们通过Spring MVC拦截器在使用超级缓存来存储参数：
@@ -135,40 +126,8 @@ public class OrderController {
 
     @RequestMapping("detail2")
     public Order detail2(String orderId) {
-        // 方案一：从超级缓存中获取，内存指针引用即可返回（耗时为O(1)，速度快到不能再快）
-        Spot<String, Order> fastSpot = lightCache.get();
-        if (fastSpot == null) {
-            throw new RuntimeException("超级缓存没有设置值，请检查拦截器是否正确工作");
-        }
-        // 获取业务数据
-        Order order = fastSpot.getData();
-        if (order != null) {
-            return order;
-        }
-
-        // 也可以直接通过超级缓存来获得这个参数
-//        orderId = fastSpot.getView();
-        // 设置缓存key
-        String key = "order:" + orderId;
-
-        // 方案二：直接尝试从一级缓存池获取（耗时为O(logN)），或二级缓存Redis获取（耗时：网络+序列化）
-        Spot<String, Order> spot = lightCache.get(key, String.class, Order.class);
-        if (spot != null) {
-            order = spot.getData();
-            // 设置到超级缓存
-            fastSpot.setData(order);
-            return order;
-        }
-        
-        // 从数据库获取（耗时最长，一个订单只会查一次）
-        order = orderService.findById(orderId);
-        // 设置到超级缓存
-        fastSpot.setData(order);
-        // 一级缓存（内存，默认缓存64个，超出时使用热点旧数据丢弃策略） -> 二级缓存（Redis）
-        lightCache.set(key, spot);
-        return order;
+        // 从缓存获取数据，支持超级缓存、一级缓存、二级缓存（如果使用默认配置的话）
+        return CacheHelper.get(lightCache, String.class, Order.class, (id) -> "order:" + id, (id) -> orderService.findById(id));
     }
 }
 ```
-
-这个段代码看起来有点长，因为只是作为例子，如果真实项目中，这段缓存可以封装成一个用于获取订单详情的方法，如果使用超级缓存就不需要添加orderId参数，直接调用`fastSpot.getView()`获取。
