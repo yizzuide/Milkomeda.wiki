@@ -1,6 +1,6 @@
 ## 模块说明
-Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓存（内存）支持以下旧数据丢弃方案：
-- HotDiscard：热点排行，使低频热点优先丢弃
+Light模块是基于Spring Data Redis的封装，用于快速缓存，支持多级缓存方案，目前支持的有：超级缓存（ThreadLocal） -> 一级缓存（内存Map） -> 二级缓存（Redis），其中一级缓存支持以下旧数据丢弃方案：
+- HotDiscard：热点排行，使低频热点优先丢弃（默认）
 - TimelineDiscard：时间线排行，时间越早的数据优先丢弃
 
 该模块支持开发者扩展自己的丢弃方案，如果是通过排行来扩展，可以继承抽象类`SortDiscard`，更灵活的方式请实现`Discard`接口。
@@ -16,7 +16,7 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓�
 注意：对于不同的缓存数据，key不要重复，如果重复会替换旧数据。
 
 ## 开始使用
-先来看一个带标识数据的使用，先进行一下配置（该模块没有自动注册，因为缓存的数据类型需要开发者提供）：
+下面通过一个实现讲解只使用一级缓存和二级缓存，先进行一下配置：
 ```java
     @Bean("lightCache")
     public Cache<String, Order> lightCache() {
@@ -33,7 +33,7 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，一级缓�
     }
 ```
 
-在控制器中使用缓存（这个例子举得不是很好，订单容易变动，一般缓存一些不容易修改的数据）：
+在控制器中使用缓存（这个例子举得不是很好，订单容易变动，一般缓存一些不容易修改的数据，如：产品）：
 ```java
 @RestController
 @RequestMapping("order")
