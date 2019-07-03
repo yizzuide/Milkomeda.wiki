@@ -23,7 +23,7 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，支持多�
 - `Spot<V, E> get(String key, TypeReference<V> vTypeRef, TypeReference<E> eTypeRef)`: 支持复杂泛型的获取缓存数据。
 
 ### CacheHelper
-这是`Cache`API接口的帮助类，提供非常方便的方法，内部自动设置设置缓存，支持简单泛型和复杂数据泛型，有以下关键方法：
+这是`Cache`API接口的帮助类，提供非常方便的方法，内部自动设置缓存，支持简单泛型和复杂数据泛型，有以下关键方法：
 ```java
  // 支持一级缓存、二级缓存，参数列表：缓存实例，标识Class，数据Class，标识对象，缓存key生成器，缓存数据生成器
  <V, E> E get(Cache<V, E> cache, Class<V> vClazz, Class<E> eClazz, V id,
