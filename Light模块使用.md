@@ -107,8 +107,9 @@ public class RequestInterceptor implements HandlerInterceptor {
         lightCache.remove();
     }
 }
-
-
+```
+配置拦截器：
+```java
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 
