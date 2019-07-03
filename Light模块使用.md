@@ -101,7 +101,7 @@ public class RequestInterceptor implements HandlerInterceptor {
 
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
-        // 此处可以不写，因为对于一级缓存的缓存池来说不需要回收，这里调用remove方法只是移除了引用而已，但为了保持开发中良好防对象泄露，可以调用一下
+        // 移除强引用，防止缓存对象泄露
         lightCache.remove();
     }
 }
