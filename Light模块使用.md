@@ -93,7 +93,7 @@ public class RequestInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        // 如果请求参数有订单id，放置上下文数据
+        // 如果请求参数有订单id，放置到上下文
         String id = request.getParameter("orderId");
         if (StringUtils.hasLength(id)) {
             lightCache.set(id);
