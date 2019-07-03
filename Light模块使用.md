@@ -42,8 +42,7 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，支持多�
 
 注意：对于不同的缓存数据，key不要重复，如果重复会替换旧数据。
 
-## 开始使用
-下面通过一个实现讲解只使用一级缓存和二级缓存，先进行一下配置：
+## 配置
 ```java
     @Bean("lightCache")
     public Cache<String, Order> lightCache() {
@@ -60,7 +59,9 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，支持多�
     }
 ```
 
-在控制器中使用缓存（这个例子举得不是很好，订单容易变动，一般缓存一些不容易修改的数据，如：产品）：
+## 开始使用
+### 一级缓存+二级缓存
+通过缓存获取订单详情（这个例子举得不是很好，订单容易变动，一般缓存一些不容易修改的数据，如：产品）：
 ```java
 @RestController
 @RequestMapping("order")
@@ -81,7 +82,8 @@ public class OrderController {
 }
 ```
 
-下面让我们应用上超级缓存，先在应用前的作一些准备工作，我们通过Spring MVC拦截器在使用超级缓存来存储参数：
+### 超级缓存+一级缓存+二级缓存
+下面是应用上超级缓存的方式，先在应用前的作一些准备工作，我们通过Spring MVC拦截器在使用超级缓存来存储参数：
 ```java
 @Component
 public class RequestInterceptor implements HandlerInterceptor {
