@@ -91,8 +91,8 @@ public class RequestInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        String id = request.getParameter("id");
-        // 根据API接口需要匹配贷款方产品id，并放置上下文数据
+        // 如果请求参数有订单id，放置上下文数据
+        String id = request.getParameter("orderId");
         if (StringUtils.hasLength(id)) {
             lightCache.set(id);
         }
