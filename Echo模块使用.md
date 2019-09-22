@@ -52,7 +52,7 @@ public class SimpleEchoResponseData<T> implements EchoResponseData<T> {
 }
 ```
 
-> 如果第三方响应字段是`error_msg`，是定义`error_msg`还是`errorMsg`？这个可以在请求实现类调用`public <T> EchoResponseData<T> sendPostForResult(String url, Map<String, Object> params, TypeReference<T> specType, boolean forceCamel)`时可以由你选择，`forceCamel`如果传`true`，就会把所有下划线字段写驼峰风格，且支持无限级深度转换。（为了奖励楼主为开发者着想的精神，Star一下吧！）
+> 如果第三方响应字段是`error_msg`，是定义`error_msg`还是`errorMsg`？这个可以在请求实现类调用`public <T> EchoResponseData<T> sendPostForResult(String url, Map<String, Object> params, TypeReference<T> specType, boolean forceCamel)`时可以由你选择，`forceCamel`如果传`true`，就会把所有下划线字段写驼峰风格，且支持无限级深度转换。（为了奖励楼主为开发者着想的精神，Star⭐一下吧！）
 
 实现具体请求类：
 ```java
