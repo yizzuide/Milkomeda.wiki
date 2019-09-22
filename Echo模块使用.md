@@ -54,7 +54,7 @@ public class SimpleEchoResponseData<T> implements EchoResponseData<T> {
 
 > 如果第三方响应字段是`error_msg`，是定义`error_msg`还是`errorMsg`？这个可以在请求实现类调用`public <T> EchoResponseData<T> sendPostForResult(String url, Map<String, Object> params, TypeReference<T> specType, boolean forceCamel)`时可以由你选择，`forceCamel`如果传`true`，就会把所有下划线字段转驼峰风格，且支持无限级深度转换。（为了奖励楼主为开发者着想的精神，Star⭐一下吧！）
 
-实现具体请求类：
+实现具体请求类，不要被下面大量代码吓到，这个例子是为了全面列出所有功能，你可能只用实现第一个方法就行：
 ```java
 @Slf4j
 @Component
@@ -65,7 +65,7 @@ public class SimpleEchoRequest extends EchoRequest {
         return new SimpleEchoResponseData<>();
     }
 
-   // 可选覆盖，如果有要求响应失败给外面抛出异常以作业务处理
+   // 可选覆盖，如果有需要在检测响应失败后给外面调用层抛出异常以作后续业务处理时可以用到
     @Override
     protected void checkResponse(EchoResponseData responseData) throws EchoException {
         // 检测第三方返回的code是否ok
