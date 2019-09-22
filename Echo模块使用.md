@@ -35,7 +35,7 @@ public class MilkomedaDemoApplication {
 ```
 
 ## 开始使用
-实现第三方平台响应数据的适配器，其中的`<T>`不理解的话，照着下面的的这么添加就行（这个如果不添加，后面使用请求类调用请求方法时IDE会有很警告的，主要用于IDE的返回值类型推导），如果不是接口规范的`code`、`msg`、`data`这样的字段，在实现接口的`getter`下返回对应的字段即可，如下面这样适配`errorMsg`到`msg`的例子：
+实现第三方平台响应数据的适配器，其中的`<T>`用于IDE的返回值类型推导，如果不理解的话，照着下面的的这么添加就行（这个泛型如果不添加，后面使用请求类调用请求方法时IDE会不开心的，顺便给你抛个黄色警告），如果响应数据字段不是接口规范的`code`、`msg`、`data`，在实现接口的**Getter**下返回对应的字段即可，如下面这样适配`errorMsg`到`msg`的例子：
 ```java
 @Data
 public class SimpleEchoResponseData<T> implements EchoResponseData<T> {
