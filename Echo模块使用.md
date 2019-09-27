@@ -37,7 +37,7 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-在application.yml文件中配置开启模块的请求日志跟踪输出（1.13.2以上支持，1.13.0默认是输出的）
+在application.yml文件中配置开启模块的请求日志跟踪输出（1.13.2以上支持且默认为不输出，1.13.0默认是输出的）
 ```yml
 # 配置是否显示跟踪日志信息（线上环境应该关闭）
 milkomeda:
