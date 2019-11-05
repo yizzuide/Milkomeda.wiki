@@ -5,25 +5,11 @@
 Echo模块是基于RestTemplate的封装，用于第三方平台请求，具有以下特点：
 - 基于抽象请求层的钩子回调，每个第三方有一个请求实现类，以最少的代码实现更多地业务。
 - 统一的响应数据类型，通过规范的接口适配不同的第三方平台响应字段。
-- 提供签名、验签、数据加密等一条龙技术支撑以应对不同第三方平台的请求要求。
+- 提供签名、验签、数据加密等以应对不同第三方平台的请求要求。
 - 支持Https，支持请求并发线程池，支持请求过程日志记录，支持响应数据字段的下划线自动转驼峰（不需要你在字段上配置），你要的全都有！
 
 > 如果你项目已经有了一个`RestTemplate`实例，并不会影响你之前实例使用方式，本模块的`RestTemplate`实例使用了特殊的bean名以区分使用。
 
-## 核心API
-### EchoResponseData<T>接口
-该接口用于规范统一不同第三方的响应数据类型，不同的第三方需要有对应的适配器。
-
-### EchoRequest抽象类
-不同的第三方需要继承这个抽象类实现对应的EchoRequest，因为每个第三方平台的签名、验签等规则不一样。以下是关键请求方法：
-```java
-// 返回的响应字段data是个Map，使用这个方法
-public EchoResponseData<Map<String, Object>> sendPostForResult(String url, Map<String, Object> map) throws EchoException;
-// 返回的响应字段data是Map或List，且不需要支持下划线转驼峰，使用这个方法
-public <T> EchoResponseData<T> sendPostForResult(String url, Map<String, Object> params, TypeReference<T> specType) throws EchoException;
-// 返回的响应字段data是Map或List，需要支持下划线转驼峰，使用这个方法
-public <T> EchoResponseData<T> sendPostForResult(String url, Map<String, Object> params, TypeReference<T> specType, boolean forceCamel) throws EchoException;
-```
 
 ## 配置
 在引入当前项目坐标后，需要启用Echo模块：
@@ -37,11 +23,14 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-在application.yml文件中配置开启模块的请求日志跟踪输出（1.13.2以上支持且默认为不输出，1.13.0默认是输出的）
+在`application.yml`文件中自定义配置
 ```yml
-# 配置是否显示跟踪日志信息（线上环境应该关闭）
 milkomeda:
-  show-log: true
+  # 配置是否显示跟踪日志信息（1.13.2+）
+  show-log: true 
+  echo:
+    # 请求读取超时（1.13.3+）
+    read-timeout: 10000
 ```
 
 
@@ -87,7 +76,7 @@ public class SimpleEchoRequest extends EchoRequest {
         }
     }
 
-    // 默认使用application/json，如果对接的第三方就是json通信这个方法不用覆盖
+    // 默认使用application/json，如果对接的第三方就是json通信方式这个方法不用覆盖
     @Override
     protected void appendHeaders(HttpHeaders headers) {
         // 如果使用application/x-www-form-urlencoded，注解下面这行
