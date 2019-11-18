@@ -13,3 +13,28 @@
 -|-|-|-|-|-|-|-|-|-
 delay-queue | 支持 | 无 | 仅单独布署 | 无 | 只支持单独布署 | 无 | 有计划支持 | 无 | 不支持
 Ice | 支持 | 有 | 简单 | 插件化 | 无限制 | 强 | 有 | 有 | 支持
+
+## 安装
+```xml
+<dependency>
+  <groupId>com.github.yizzuide</groupId>
+  <artifactId>milkomeda-spring-boot-starter</artifactId>
+  <version>1.15.0</version>
+</dependency>
+```
+
+## 配置
+```yml
+milkomeda:
+  ice:
+    # 延迟队列分桶数量（默认为3）
+    delay-bucket-count: 2
+    # 消费执行超时时间（默认5秒）
+    ttr: 10000
+    # 重试延迟因子（默认为1，计算公式：delay * retryCount * factor）
+    retry-delay-multi-factor: 2
+    # 开启Task功能，开发者就可以通过注解方式接收topic消息（单独布署为服务端时保持默认false)
+    enable-task: true
+    # 最大消费个数（默认为10）
+    task-topic-pop-max-size: 5
+```
