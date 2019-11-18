@@ -35,7 +35,7 @@ milkomeda:
     # 重试延迟因子（默认为1，计算公式：delay * retryCount * factor）
     retry-delay-multi-factor: 2
 ```
-## 启用模块
+### 启用模块
 ```java
 @EnableIce
 @SpringBootApplication
@@ -46,7 +46,7 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-## 开发微服务API
+### 开发微服务API
 ```java
 @RestController
 @RequestMapping("job")
@@ -60,14 +60,14 @@ public class JobController {
      * @param job 必需设置属性：id（唯一id), topic（消费Topic标识）, delay（延迟ms), ttr（消费执行超时ms）, retryCount（重试次数）, body（JSON业务数据）
      */
     @RequestMapping("push")
-    public void push(@RequestParam Job job) {
+    public void push(@RequestBody Job job) {
         ice.add(job);
     }
 
     /**
      * 轮询可消费Job
      * @param topic 消费Topic标识
-     * @param count 获取最大个数
+     * @param count 获取最多消费个数
      * @return List
      */
     @RequestMapping("pop")
@@ -80,6 +80,7 @@ public class JobController {
 }
 ```
 
+## 单体应用使用方案
 ### 配置
 ```yml
 milkomeda:
@@ -90,8 +91,59 @@ milkomeda:
     ttr: 10000
     # 重试延迟因子（默认为1，计算公式：delay * retryCount * factor）
     retry-delay-multi-factor: 2
-    # 开启Task功能，开发者就可以通过注解方式接收topic消息（单独布署为服务端时保持默认false)
+    # 开启Task功能，开发者就可以通过注解方式接收topic消息（如果是微服务布署服务端方案时，保持默认false)
     enable-task: true
     # 最大消费个数（默认为10）
     task-topic-pop-max-size: 5
+    # 消费轮询间隔（默认5000）
+    task-execute-rate: 2000
+```
+
+### 启用模块
+```java
+@EnableIce
+@SpringBootApplication
+public class MilkomedaDemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MilkomedaDemoApplication.class, args);
+    }
+}
+```
+
+### 在业务接口里调用
+```java
+@Slf4j
+@RequestMapping("ice")
+@RestController
+public class ProductController {
+
+    @Autowired
+    private Ice ice;
+
+    @RequestMapping("product/publish")
+    public ResponseEntity publish(Product product) {
+        log.info("正在上传商品：{}", product.getId());
+        // 模拟审核商品。。
+        if (product.getPics() == null) {
+            log.info("当前商品没有上传图片，加入黑名单");
+            ice.add(product.getId(), "topic_product_check",  product, 10000);
+        }
+        return ResponseEntity.ok("ok");
+    }
+}
+```
+
+### 使用声明式编程方式注册消费组件
+```
+@Slf4j
+// 注解为Topic接收组件
+@IceHandler
+public class ProductCheckHandler {
+
+    // 监听topic消息
+    @IceListener(topic = "topic_product_check")
+    public void handle(List<Job<Product>> jobs) {
+      log.info("job list: {}", jobs);
+    }
+}
 ```
