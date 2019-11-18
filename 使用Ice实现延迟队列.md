@@ -35,6 +35,9 @@ milkomeda:
     # 重试时添加延迟增长因子（默认为1，计算公式：delay * retryCount * factor）
     retry-delay-multi-factor: 2
 ```
+
+> 注意：本模块依赖SpringBoot data Redis，这里需要添加redis连接配置
+
 ### 2.启用模块
 ```java
 @EnableIce
