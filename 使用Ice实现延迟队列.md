@@ -32,7 +32,7 @@ milkomeda:
     delay-bucket-count: 2
     # 消费执行超时时间（默认5秒）
     ttr: 10000
-    # 重试延迟因子（默认为1，计算公式：delay * retryCount * factor）
+    # 重试时添加延迟增长因子（默认为1，计算公式：delay * retryCount * factor）
     retry-delay-multi-factor: 2
 ```
 ### 启用模块
@@ -89,7 +89,7 @@ milkomeda:
     delay-bucket-count: 2
     # 消费执行超时时间（默认5秒）
     ttr: 10000
-    # 重试延迟因子（默认为1，计算公式：delay * retryCount * factor）
+    # 重试时添加延迟增长因子（默认为1，计算公式：delay * retryCount * factor）
     retry-delay-multi-factor: 2
     # 开启Task功能，开发者就可以通过注解方式接收topic消息（如果是微服务布署服务端方案时，保持默认false)
     enable-task: true
@@ -134,7 +134,7 @@ public class ProductController {
 ```
 
 ### 使用声明式编程方式注册消费组件
-```
+```java
 @Slf4j
 // 注解为Topic接收组件
 @IceHandler
