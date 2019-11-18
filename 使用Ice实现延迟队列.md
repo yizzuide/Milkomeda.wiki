@@ -24,7 +24,7 @@ Ice | 支持 | 有 | 简单 | 插件化 | 无限制 | 强 | 有 | 有 | 支持
 ```
 
 ## 微服务布署使用方案
-### 配置
+### 1.配置
 ```yml
 milkomeda:
   ice:
@@ -35,7 +35,7 @@ milkomeda:
     # 重试时添加延迟增长因子（默认为1，计算公式：delay * retryCount * factor）
     retry-delay-multi-factor: 2
 ```
-### 启用模块
+### 2.启用模块
 ```java
 @EnableIce
 @SpringBootApplication
@@ -46,7 +46,7 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-### 开发微服务API
+### 3.开发微服务API
 ```java
 @RestController
 @RequestMapping("job")
@@ -81,7 +81,7 @@ public class JobController {
 ```
 
 ## 单体应用使用方案
-### 配置
+### 1.配置
 ```yml
 milkomeda:
   ice:
@@ -99,7 +99,7 @@ milkomeda:
     task-execute-rate: 2000
 ```
 
-### 启用模块
+### 2.启用模块
 ```java
 @EnableIce
 @SpringBootApplication
@@ -110,7 +110,7 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-### 在业务接口里调用
+### 3.在业务接口里调用
 ```java
 @Slf4j
 @RequestMapping("ice")
@@ -133,7 +133,7 @@ public class ProductController {
 }
 ```
 
-### 使用声明式编程方式注册消费组件
+### 4.使用声明式编程方式注册消费组件
 ```java
 @Slf4j
 // 注解为Topic接收组件
