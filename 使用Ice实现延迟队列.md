@@ -23,7 +23,64 @@ Ice | 支持 | 有 | 简单 | 插件化 | 无限制 | 强 | 有 | 有 | 支持
 </dependency>
 ```
 
-## 配置
+## 微服务布署使用方案
+### 配置
+```yml
+milkomeda:
+  ice:
+    # 延迟队列分桶数量（默认为3）
+    delay-bucket-count: 2
+    # 消费执行超时时间（默认5秒）
+    ttr: 10000
+    # 重试延迟因子（默认为1，计算公式：delay * retryCount * factor）
+    retry-delay-multi-factor: 2
+```
+## 启用模块
+```java
+@EnableIce
+@SpringBootApplication
+public class MilkomedaDemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MilkomedaDemoApplication.class, args);
+    }
+}
+```
+
+## 开发微服务API
+```java
+@RestController
+@RequestMapping("job")
+public class JobController {
+    
+    @Autowired
+    private Ice ice;
+
+    /**
+     * 延迟一个Job
+     * @param job 必需设置属性：id（唯一id), topic（消费Topic标识）, delay（延迟ms), ttr（消费执行超时ms）, retryCount（重试次数）, body（JSON业务数据）
+     */
+    @RequestMapping("push")
+    public void push(@RequestParam Job job) {
+        ice.add(job);
+    }
+
+    /**
+     * 轮询可消费Job
+     * @param topic 消费Topic标识
+     * @param count 获取最大个数
+     * @return List
+     */
+    @RequestMapping("pop")
+    public List<Job<Map>> pop(String topic, Integer count) {
+        if (count == null) {
+            return Collections.singletonList(ice.pop(topic));
+        }
+        return ice.pop(topic, count);
+    }
+}
+```
+
+### 配置
 ```yml
 milkomeda:
   ice:
