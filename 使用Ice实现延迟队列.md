@@ -19,7 +19,7 @@ Ice | 支持 | 有 | 微服务和单体应用 | 有 | 支持 | 强 | 有 | 有 |
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>1.15.0</version>
+  <version>1.15.1</version>
 </dependency>
 ```
 
