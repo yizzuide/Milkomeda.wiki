@@ -15,11 +15,12 @@ delay-queue | 支持 | 无 | 微服务 | 无 | 无 | 无 | 有计划支持 | 无
 Ice | 支持 | 有 | 微服务和单体应用 | 有 | 支持 | 强 | 有 | 有 | 支持
 
 ## 安装
+当前文档使用的版本为1.15.2，使用以下坐标安装：
 ```xml
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>1.15.1</version>
+  <version>1.15.2</version>
 </dependency>
 ```
 
