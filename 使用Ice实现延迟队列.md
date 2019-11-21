@@ -24,7 +24,8 @@ Ice | 支持 | 有 | 微服务和单体应用 | 有 | 支持 | 强 | 有 | 有 |
 ```
 
 ## 微服务布署使用方案
-### 1.配置
+### 服务端
+#### 1.配置
 ```yml
 milkomeda:
   ice:
@@ -36,20 +37,20 @@ milkomeda:
     retry-delay-multi-factor: 2
 ```
 
-> 注意：本模块依赖SpringBoot data Redis，这里需要添加redis连接配置
+> 注意：本模块依赖SpringBoot data Redis，这里需要添加redis连接配置（下面的配置不再说明）
 
-### 2.启用模块
+#### 2.启用模块
 ```java
-@EnableIce
+@EnableIceServer
 @SpringBootApplication
-public class MilkomedaDemoApplication {
+public class IceServerApplication {
     public static void main(String[] args) {
-        SpringApplication.run(MilkomedaDemoApplication.class, args);
+        SpringApplication.run(IceServerApplication.class, args);
     }
 }
 ```
 
-### 3.开发微服务API
+#### 3.开发微服务API
 ```java
 @RestController
 @RequestMapping("job")
@@ -83,6 +84,44 @@ public class JobController {
 }
 ```
 
+### 消费端
+#### 1.配置
+```yml
+milkomeda:
+  ice:
+    # 最大消费个数（默认为10）
+    task-topic-pop-max-size: 5
+    # 消费轮询间隔（默认5000ms）
+    task-execute-rate: 2000
+```
+
+#### 2.启用模块
+```java
+@EnableIceClient
+@SpringBootApplication
+public class IceClientApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(IceClientApplication.class, args);
+    }
+}
+```
+
+#### 3.使用声明式编程方式注册消费组件
+```java
+@Slf4j
+// 注解为Topic接收组件
+@IceHandler
+public class ProductCheckHandler {
+
+    // 监听topic消息，topic_xxx需要根据在调用微服务端添加Job的topic来指定
+    @IceListener(topic = "topic_xxx")
+    public void handle(List<Job<Product>> jobs) {
+      log.info("job list: {}", jobs);
+    }
+}
+```
+
+
 ## 单体应用使用方案
 ### 1.配置
 ```yml
@@ -94,7 +133,7 @@ milkomeda:
     ttr: 10000
     # 重试时添加延迟增长因子（默认为1，计算公式：delay * (retryCount++) * factor）
     retry-delay-multi-factor: 2
-    # 开启Task功能，开发者就可以通过注解方式接收topic消息（如果是微服务布署服务端方案时，保持默认false)
+    # 开启Task功能（使用@EnableIce时消费端需要配置为true）
     enable-task: true
     # 最大消费个数（默认为10）
     task-topic-pop-max-size: 5
