@@ -28,6 +28,15 @@ Ice | 支持 | 有 | 微服务和单体应用 | 有 | 支持 | 强 | 有 | 有 |
 ### 服务端
 #### 1.配置
 ```yml
+spring:
+  # Ice模块的调度线程池
+  scheduling:
+    thread-name-prefix: ice-
+    pool:
+      size: 20
+    shutdown:
+      await-termination: true
+      await-termination-period: 60s
 milkomeda:
   ice:
     # 延迟队列分桶数量（默认为3）
@@ -88,6 +97,15 @@ public class JobController {
 ### 消费端
 #### 1.配置
 ```yml
+spring:
+  # Ice模块的调度线程池
+  scheduling:
+    thread-name-prefix: ice-
+    pool:
+      size: 20
+    shutdown:
+      await-termination: true
+      await-termination-period: 60s
 milkomeda:
   ice:
     # 最大消费个数（默认为10）
@@ -126,6 +144,16 @@ public class ProductCheckHandler {
 ## 单体应用使用方案
 ### 1.配置
 ```yml
+spring:
+  # Ice模块的调度线程池
+  scheduling:
+    thread-name-prefix: ice-
+    pool:
+      size: 20
+    shutdown:
+      await-termination: true
+      await-termination-period: 60s
+
 milkomeda:
   ice:
     # 延迟队列分桶数量（默认为3）
