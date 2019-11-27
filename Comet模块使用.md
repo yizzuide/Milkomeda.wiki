@@ -60,7 +60,6 @@ public class CometConfig {
                     String uid = String.valueOf(request.getParameter("uid"));
                     profileCometData.setUid(uid);
                 }
-                // 异步将日志存储到MySQL数据库或ES
             }
 
             @Override
