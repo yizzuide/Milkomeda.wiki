@@ -19,7 +19,7 @@
 
 ## 开始使用
 ### 启用模块
-```yml
+```java
 @EnableNeutron
 @SpringBootApplication
 public class MilkomedaDemoApplication {
