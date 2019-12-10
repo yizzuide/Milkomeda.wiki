@@ -2,22 +2,31 @@
 1.18.0+
 
 ## 安装
-当前文档使用的版本为1.18.0，使用以下坐标安装：
+当前文档使用的版本为1.18.1，使用以下坐标安装：
 ```xml
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>1.18.0</version>
+  <version>1.18.1</version>
+</dependency>
+
+<!-- quartz -->
+<dependency>
+  <groupId>org.quartz-scheduler</groupId>
+  <artifactId>quartz</artifactId>
 </dependency>
 ```
 
 ## 开始使用
-### 配置
+### 启用模块
 ```yml
-milkomeda:
-    neutron:
-        # 不使用持久化（在不添加Quartz那些表数据情况下）
-        serializable: false
+@EnableNeutron
+@SpringBootApplication
+public class MilkomedaDemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MilkomedaDemoApplication.class, args);
+    }
+}
 ```
 
 ### 实现
