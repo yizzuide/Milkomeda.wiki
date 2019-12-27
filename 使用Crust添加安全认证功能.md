@@ -203,7 +203,7 @@ milkomeda:
 ### 开始使用
 下面的使用方式同时适用于Session方式登录和无状态Token认证方式，模块内部根据上面的配置自动区分。
 
-#### 1. 登录与刷新Token
+#### 1. 登录
 ```java
 @RestController
 public class LoginController {
@@ -211,14 +211,6 @@ public class LoginController {
     @PostMapping("login")
     public CrustUserInfo<User> login(String username, String password) {
         return CrustContext.get().login(username, password, User.class);
-    }
-
-    @GetMapping("refresh")
-    public CrustUserInfo<User> refresh() {
-        CrustUserInfo<User> userInfo = CrustContext.get().getUserInfo(User.class);
-        String token = CrustContext.get().refreshToken();
-        userInfo.setToken(token);
-        return userInfo;
     }
 }
 ```
@@ -247,6 +239,43 @@ public class CaseController {
         return data;
     }
 }
+```
+
+## 高级使用
+### Token方式下的刷新Token
+#### 1. 手动刷新Token
+```java
+@RestController
+public class LoginController {
+
+    @GetMapping("refresh")
+    public CrustUserInfo<User> refresh() {
+        CrustUserInfo<User> userInfo = CrustContext.get().getUserInfo(User.class);
+        String token = CrustContext.get().refreshToken();
+        userInfo.setToken(token);
+        return userInfo;
+    }
+}
+```
+
+#### 2. 自动刷新Token
+> 注意：自动刷新Token机制，不是每隔一段时间一定会刷新Token，内部会根据当前发行的Token时间有效期自动选择是否刷新，判别式：`当前时间 + token刷新间隔 > token发行时间`，如果当前访问的Token已经过期了，还是走认证失败了的流程。
+##### 2.1 配置
+```yml
+milkomeda:
+  crust:
+    # 自动刷新Token（默认是开启的，不需要时设置为false）
+    enableAutoRefreshToken: true
+    # 刷新间隔（默认5分钟），在这个访问间隔内Token有效情况下可以生成新的Token
+    refreshTokenInterval: 5
+    # 设置token刷新响应字段（默认为Authorization)
+    refreshTokenName: Authorization
+```
+
+##### 2.2 获取刷新的Token
+```
+# 前端通过获取响应头
+Authorization: token的值
 ```
 
 
