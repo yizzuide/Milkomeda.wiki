@@ -2,7 +2,7 @@
 *1.6.0+*
 
 ## 模块说明
-Comet模块基于Spring MVC框架，用于打印请求数据，包括Request、Response、Exception。
+Comet模块基于Spring MVC框架，用于请求方法数据、业务方法数据收集，包括入参、返回数据、异常信息。
 
 ## 核心API
 `Comet`提供了如下配置项：
@@ -12,10 +12,31 @@ Comet模块基于Spring MVC框架，用于打印请求数据，包括Request、R
 - `tag`: 日志收集标签，用于特殊业务的分类，一般不用设置。
 - `prototype`: 日志数据原型类，与tag 对应，用于分类收集不同的类型数据，默认为`CometData`。
 
+## 安装
+当前文档使用的版本为2.0.3，使用以下坐标安装：
+```xml
+<dependency>
+  <groupId>com.github.yizzuide</groupId>
+  <artifactId>milkomeda-spring-boot-starter</artifactId>
+  <version>2.0.3</version>
+</dependency>
+```
 
 ## 开始使用
+### 启用模块
+```java
+@EnableComet
+@SpringBootApplication
+public class MilkomedaDemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MilkomedaDemoApplication.class, args);
+    }
+}
+```
 
-先看一个最简单的使用例子：
+
+### 请求Log输出
+输出请求详细参数和返回值到日志：
 ```java
 @RestController
 @RequestMapping("user")
@@ -32,7 +53,8 @@ public class UserController {
 }
 ```
 
-下面我们结合一下该模块拥有的所有功能，全面讲解其用法，先定义自定义业务日志数据，让其继承模块自带的`CometData`：
+### 自定义CometData
+1. 先定义自定义业务日志数据，让其继承模块自带的`CometData`：
 ```java
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -42,7 +64,7 @@ public class ProfileCometData extends CometData {
 }
 ```
 
-接着配置一个日志采集器，在这个日志采集器中可以将收集到数据存储到MySQL或ES中，以供业务分析：
+2. 接着配置一个日志采集器，在这个日志采集器中可以将收集到数据存储到MySQL或ES中，以供业务分析：
 ```java
 @Slf4j
 @Configuration
@@ -85,7 +107,7 @@ public class CometConfig {
 }
 ```
 
-最后在控制器中应用，注意这里的注解上添加了`tag`和`ProfileCometData`来收集自定义业务数据：
+3. 最后在控制器中应用，注意这里的注解上添加了`tag`和`ProfileCometData`来收集自定义业务数据：
 ```java
 @RestController
 @RequestMapping("collect")
@@ -102,4 +124,15 @@ public class CollectController {
         return ResponseEntity.ok(map);
     }
 }
+```
+
+### 新增强大的参数转换注解
+Form表单数据解析方式支持GET、POST，JSON数据解析只能是POST
+```java
+    @PostMapping("usage")
+    // @CometParam注解提供支持接收form表单数据、JSON数据（特别适用于不知道第三方回调的方式下）
+    public ResponseEntity<String> usage(@CometParam Map<String, String> params) {
+        log.info("请求参数：{}", params);
+        return ResponseEntity.ok("ok");
+    }
 ```
