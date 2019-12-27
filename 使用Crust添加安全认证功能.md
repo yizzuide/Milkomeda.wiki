@@ -17,7 +17,13 @@ Crust模块基于Spring Security和JWT，可用于在项目中快速接入登录
   <version>2.0.4</version>
 </dependency>
 
-<!-- redis -->
+<!-- Spring Security -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+
+<!-- Token方式开启二级缓存下添加需要Redis -->
 <dependency>
   <groupId>org.springframework.boot</groupId>
   <artifactId>spring-boot-starter-data-redis</artifactId>
