@@ -23,7 +23,7 @@ Echo模块是基于RestTemplate的封装，用于第三方平台请求，具有�
 ## 开始使用
 ### 启用模块
 ```java
-@EnableLight
+@EnableEcho
 @SpringBootApplication
 public class MilkomedaDemoApplication {
     public static void main(String[] args) {
