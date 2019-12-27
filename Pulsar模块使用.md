@@ -1,5 +1,5 @@
 ## 版本要求
-*1.4.1+*
+*1.16.0+*
 
 ## 模块说明
 Pulsar模块基于Spring MVC框架，用于请求推迟响应、快速超时返回，封装以下两个技术：
@@ -7,10 +7,39 @@ Pulsar模块基于Spring MVC框架，用于请求推迟响应、快速超时返�
 - `DeferredResult`：该方式在返回数据上更加灵活，不会在控制器请求方法开启新线程，也会释放服务器的请求线程，使用案例如：携程开源的`Apollo `。
 
 ## 配置
-该模块需要Spring MVC异步和线程池的支持：
+1. 开启模块
+```java
+@EnablePulsar
+@SpringBootApplication
+public class MilkomedaDemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MilkomedaDemoApplication.class, args);
+    }
+}
+```
+
+2. 配置异步线程池，最新版直接使用Spring自带的线程池配置
+```yml
+spring:
+  mvc:
+    # Pulsar模块异步超时
+    async:
+      request-timeout: 20s
+  # Pulsar模块异步线程池（Async异步任务线程池，SpringBoot 2.1.0+在这里配置）
+  task:
+    execution:
+      thread-name-prefix: pulsar-
+      pool:
+        queue-capacity: 150
+        core-size: 8
+        max-size: 12
+        keep-alive: 100s
+```
+
+3. 配置回调设置
 ```java
 @Configuration
-public class WebMvcConfig implements WebMvcConfigurer {
+public class PulsarConfig {
     // 配置请求超时、错误回调
     @Autowired
     public void configPulsar(Pulsar pulsar) {
@@ -19,11 +48,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
             log.error("pulsar asyncRun throw error: {}", t.getMessage(), t);
             return HttpBody.error(500, t.getMessage());
         });
-    }
-    // 配置异步支持：超时时间、线程池
-    @Override
-    public void configureAsyncSupport(AsyncSupportConfigurer configurer) {
-        PulsarHolder.getPulsar().configure(configurer, 5500);
     }
 }
 ```
@@ -105,10 +129,9 @@ public class QueueListener implements ApplicationListener<ContextRefreshedEvent>
 另外`DeferredResult`方式支持通过`id`的EL表达式来设置`DeferredResultID`：
 ```java
  // 支持EL表达式设置DeferredResultID
-    @PulsarFlow(useDeferredResult = true, id = "#id")
+     @PulsarFlow(useDeferredResult = true, id = "#id")
     @GetMapping("notice/{id:\\d+}")
-    public Object /* 这里的返回值必需为Object */ sendNotice(@PathVariable("id") Long id,
-                                                        PulsarDeferredResult pulsarDeferredResult) {
+    public Object /* 这里的返回值必需为Object */ sendNotice(@PathVariable("id") Long id) {
         log.info("sendNotice：" + id);
 
         log.info("pulsarHolder: {}", PulsarHolder.getPulsar());
@@ -117,7 +140,7 @@ public class QueueListener implements ApplicationListener<ContextRefreshedEvent>
         // 直接返回响应
 //        return ResponseEntity.ok("OK");
 
-        // 延迟返回响应方式，`defer`方法会开启新线程，使用的Spring MVC配置的线程池
-        return PulsarHolder.defer(() -> ResponseEntity.ok("OK"), pulsarDeferredResult);
+        // 延迟返回响应方式
+        return PulsarHolder.defer(() -> ResponseEntity.ok("OK"), id);
     }
 ```
