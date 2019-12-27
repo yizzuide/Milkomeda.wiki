@@ -48,7 +48,7 @@ public class MilkomedaDemoApplication {
 ```java
 @Configuration
 public class ParticleConfig {
-    // 去重限制器`IdempotentLimiter`框架内部配置了一份，不作为限制器链时可省略
+    // 去重限制器`IdempotentLimiter`框架内部配置了一份，仅使用去重限制器时不需要配置
 
     // 配置次数限制器
     // 一分钟限制调用3次，这个根据自己业务配置，TimesType支持的时间单位有：秒、分、时、天
