@@ -84,7 +84,7 @@ public class OrderService {
      * 模拟根据订单id查询
      * @param orderId  订单id
      */
-    // 参数采集方式生成缓存key，这里的discardStrategy和expire只作用于order缓存对象，覆盖全局里的配置
+    // key支持SpEL表达式用于采集方法参数值来生成key，这里的discardStrategy和expire只作用于order缓存对象，覆盖全局里的配置
     @LightCacheable(value = "order", keyPrefix = "order:", key = "#orderId", condition = "#orderId!=null", discardStrategy = LightDiscardStrategy.LazyExpire, expire = DEF_EXPIRE_MS)
     // SpEL支持调用静态方法生成缓存key
 //    @LightCacheable(value = "order", key = "T(com.github.yizzuide.milkomeda.demo.light.pref.CacheKeys).ORDER.key", condition = "#orderId!=null", discardStrategy = LightDiscardStrategy.LazyExpire, expire = DEF_EXPIRE_MS)
