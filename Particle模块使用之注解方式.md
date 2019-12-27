@@ -43,7 +43,7 @@ Particle模块是基于Spring Data Redis的封装，提供了以下限制器支�
 ## 开始使用
 ### 启用模块
 ```java
-@EnableNeutron
+@EnableParticle
 @SpringBootApplication
 public class MilkomedaDemoApplication {
     public static void main(String[] args) {
