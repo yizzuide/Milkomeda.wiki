@@ -10,11 +10,20 @@ Echo模块是基于RestTemplate的封装，用于第三方平台请求，具有�
 
 > 如果你项目已经有了一个`RestTemplate`实例，并不会影响你之前实例使用方式，本模块的`RestTemplate`实例使用了特殊的bean名以区分使用。
 
+## 安装
+当前文档使用的版本为2.0.3，使用以下坐标安装：
+```xml
+<dependency>
+  <groupId>com.github.yizzuide</groupId>
+  <artifactId>milkomeda-spring-boot-starter</artifactId>
+  <version>2.0.3</version>
+</dependency>
+```
 
-## 配置
-在引入当前项目坐标后，需要启用Echo模块：
+## 开始使用
+### 启用模块
 ```java
-@EnableEcho
+@EnableLight
 @SpringBootApplication
 public class MilkomedaDemoApplication {
     public static void main(String[] args) {
@@ -23,6 +32,7 @@ public class MilkomedaDemoApplication {
 }
 ```
 
+### 配置
 在`application.yml`文件中自定义配置
 ```yml
 milkomeda:
@@ -114,7 +124,7 @@ public class SimpleEchoRequest extends EchoRequest {
         outParams.put("sign", sign);
     }
 
-    // 用于回调的验签，如是不需要可不用覆盖这个类
+    // 用于回调的验签，如是不需要可不用覆盖这个方法
     @Override
     public Map<String, Object> verifyParam(Map<String, Object> inParams) {
         String sign = (String) inParams.remove("sign");
