@@ -201,6 +201,7 @@ milkomeda:
 ```
 
 ### 开始使用
+下面的使用方式同时适用于Session方式登录和无状态Token认证方式，模块内部根据上面的配置自动区分。
 
 #### 1. 登录与刷新Token
 ```java
@@ -234,12 +235,13 @@ public class CaseController {
     // 和上面等同
     @PreAuthorize("hasRole('USER')")
     public Map<String, Object> info() {
+       // 获取当前登录用户信息
         CrustUserInfo<User> userInfo = CrustContext.getUserInfo(User.class);
         log.info("userInfo: {}", userInfo);
         Map<String, Object> data = new HashMap<>();
         data.put("id", "12345667009874");
         data.put("name", "case-01");
-
+        // 同一请求线程的多次调用，返回同一个对象
         CrustUserInfo<User> userInfo2 = CrustContext.getUserInfo(User.class);
         log.info("比较两个对象：{}", userInfo == userInfo2);
         return data;
