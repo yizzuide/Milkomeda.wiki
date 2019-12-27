@@ -6,6 +6,16 @@ Pulsar模块基于Spring MVC框架，用于请求推迟响应、快速超时返�
 - `WebAsyncTask`：在控制器请求方法使用异步线程运行，并释放服务器的请求线程（默认，然而很少使用）。
 - `DeferredResult`：该方式在返回数据上更加灵活，不会在控制器请求方法开启新线程，也会释放服务器的请求线程，使用案例如：携程开源的`Apollo `。
 
+## 安装
+当前文档使用的版本为2.0.3，使用以下坐标安装：
+```xml
+<dependency>
+  <groupId>com.github.yizzuide</groupId>
+  <artifactId>milkomeda-spring-boot-starter</artifactId>
+  <version>2.0.3</version>
+</dependency>
+```
+
 ## 配置
 1. 开启模块
 ```java
