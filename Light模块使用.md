@@ -58,8 +58,7 @@ milkomeda:
 ```
 
 ### Demo
-1. 服务层缓存
-注解的使用仿照Spring Cache的参数使用方式
+服务层缓存，注解的使用仿照Spring Cache的参数使用方式：
 ```java
 @Service
 public class OrderService {
