@@ -76,7 +76,7 @@ public class ParticleConfig {
 `key`属性支持HTTP请求的Header取值，使用的语法：`:`，如：
 ```java
     @RequestMapping("check3")
-    // 注解的方式限制一次请求的重复调用（注：@用于取HTTP请求header里的值）
+    // 注解的方式限制一次请求的重复调用
     // 注意：由于配置了限制器链，就有了两个去重限制器，由于框架内部根据类型查找，这里需要通过limiterBeanName指定
     @Limit(name = "user:check", key = ":Token", expire = 60L, limiterBeanName = "idempotentLimiter")
     public ResponseEntity check3(Particle particle/*这个状态值自动注入*/) throws Throwable {
