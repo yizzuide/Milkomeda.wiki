@@ -9,7 +9,41 @@ Particle模块是基于Spring Data Redis的封装，提供了以下限制器支�
 
 该模块支持开发者根据自己的业务编写扩展的限制器，需要继承抽象类`LimitHandler`。
 
-## 配置
+## 核心API
+### Particle状态对象
+为了能获得限制器的当前相关状态，在调用限制器的`limit`方法回调参数会传入`Particle`状态对象，该类有以下常用方法：
+- isLimited：boolean类型，用于判断是否被限制了
+- getValue：Object类型，用于获取存放在Redis的值
+- getType：Class类型，用于获取当前限制器类型，只有在使用组合限制器才会用得到
+
+## 安装
+当前文档使用的版本为2.0.3，使用以下坐标安装：
+```xml
+<dependency>
+  <groupId>com.github.yizzuide</groupId>
+  <artifactId>milkomeda-spring-boot-starter</artifactId>
+  <version>2.0.3</version>
+</dependency>
+
+<!-- redis -->
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-data-redis</artifactId>
+</dependency>
+```
+
+## 开始使用
+### 启用模块
+```java
+@EnableParticle
+@SpringBootApplication
+public class MilkomedaDemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MilkomedaDemoApplication.class, args);
+    }
+}
+```
+### 配置
 在使用注解方式前需要一下配置限制器：
 ```java
 @Configuration
@@ -40,14 +74,8 @@ public class ParticleConfig {
 }
 ```
 
-## Particle状态对象
-为了能获得限制器的当前相关状态，在调用限制器的`limit`方法回调参数会传入`Particle`状态对象，该类有以下常用方法：
-- isLimited：boolean类型，用于判断是否被限制了
-- getValue：Object类型，用于获取存放在Redis的值
-- getType：Class类型，用于获取当前限制器类型，只有在使用组合限制器才会用得到
 
-
-## 开始使用
+### Demo
 先在控制器中注入使用的组件：
 ```java
     // 注意：由于配置了限制器链，就有了两个去重限制器，这里使用@Resource按Bean名注入
