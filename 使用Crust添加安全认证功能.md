@@ -141,7 +141,7 @@ milkomeda:
     # 禁用登录用户信息缓存
     #enable-cache: false
     # enable-cache为true情况下，禁用Redis缓存（只使用内存池丢弃策略缓存）
-    enable-cache-l2: false
+    #enable-cache-l2: false
 
   # 缓存开启时，light模块的配置
   light:
