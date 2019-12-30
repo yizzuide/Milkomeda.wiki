@@ -9,12 +9,12 @@ Crust模块基于Spring Security和JWT，可用于在项目中快速接入登录
 3. 使用门面API模式访问类，让使用更简单。
 
 ## 安装
-当前文档使用的版本为2.0.5，使用以下坐标安装：
+当前文档使用的版本为2.0.6，使用以下坐标安装：
 ```xml
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>2.0.5</version>
+  <version>2.0.6</version>
 </dependency>
 
 <!-- Spring Security -->
