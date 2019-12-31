@@ -15,12 +15,12 @@ delay-queue | 支持 | 无 | 微服务 | 无 | 无 | 无 | 有计划支持 | 无
 Ice | 支持 | 有 | 微服务和单体应用 | 有 | 支持 | 强 | 有 | 有 | 支持
 
 ## 安装
-当前文档使用的版本为2.0.3，使用以下坐标安装：
+当前文档使用的版本为2.1.0，使用以下坐标安装：
 ```xml
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>2.0.3</version>
+  <version>2.1.0</version>
 </dependency>
 
 <!-- redis -->
@@ -218,9 +218,16 @@ public class ProductController {
 public class ProductCheckHandler {
 
     // 监听topic消息
-    @IceListener(topic = "topic_product_check")
-    public void handle(List<Job<Product>> jobs) {
-      log.info("job list: {}", jobs);
+    // @IceListener(topic = "topic_product_check")
+    // 监听topic消息（支持SpEL)
+    @IceListener(topic = "#target.topicName()")
+    public void handle(List<Product> products) {
+      log.info("product list: {}", products);
+    }
+
+    // 该方法被上面SpEL调用
+    public String topicName() {
+        return "topic_product_check";
     }
 }
 ```
