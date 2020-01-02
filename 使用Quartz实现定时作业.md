@@ -18,6 +18,18 @@
 ```
 
 ## 开始使用
+### 配置
+```yml
+spring:
+  quartz:
+    # 任意取个调度器别名
+    scheduler-name: neutron
+    # 是否覆盖已存在的job
+    overwrite-existing-jobs: true
+    # 强制关闭任务时，是否等待任务执行完成
+    wait-for-jobs-to-complete-on-shutdown: true
+```
+
 ### 启用模块
 ```java
 @EnableNeutron
