@@ -39,7 +39,7 @@ public class MilkomedaDemoApplication {
 ## 开始使用
 ```java
 @Slf4j
-@HaloHandler
+@HaloHandler // 声明为Halo组件处理器
 public class OrderHandler {
     // 可注入其它Bean
     // @Autowired
