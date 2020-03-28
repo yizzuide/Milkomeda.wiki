@@ -115,7 +115,7 @@ milkomeda:
     l1-expire: 3600
     l2-expire: 86400
     strategy: timeline
-  instances:
+    instances:
       # 缓存实例配置，只缓存到L2并不会过期（没有配置的使用全局默认值），优先级比注解高
       sms-platform-list:
         l2-expire: -1
@@ -126,6 +126,6 @@ milkomeda:
 ```java
 @LightCacheable(value = "sms-platform-list", key = "'sms:' + #key")
 protected SmsPlatformData getLeftHandPointer(String key) {
-   return new SmsPlatformData();
+    return new SmsPlatformData();
 }
 ```
