@@ -17,12 +17,12 @@ Light模块是基于Spring Data Redis的封装，用于快速缓存，支持多�
 > 为什么只有一级缓存有数据丢弃方案？因为一级缓存会在内存中创建一个缓存池，而服务器的内存是有限的，所以不适合缓存太多。
 
 ## 安装
-当前文档使用的版本为2.0.3，使用以下坐标安装：
+当前文档使用的版本为2.7.0，使用以下坐标安装：
 ```xml
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>2.0.3</version>
+  <version>2.7.0</version>
 </dependency>
 
 <!-- redis -->
@@ -44,7 +44,8 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-### 配置
+### 可复用默认配置的使用例子
+
 这里配置的是全局缓存对象的配置
 ```yml
 milkomeda:
@@ -57,15 +58,14 @@ milkomeda:
     strategy: timeline
 ```
 
-### Demo
-服务层缓存，注解的使用仿照Spring Cache的参数使用方式：
+服务层缓存，注解的使用仿照Spring Cache的参数使用方式，注解属性方法提供了可以覆盖全局默认配置的常用配置，如：discardStrategy、expire、onlyCacheL1、onlyCacheL2。
 ```java
 @Service
 public class OrderService {
     // 自定义缓存key
     private static final String G_KEY = "order_list";
     // 缓存60S
-    private static final long DEF_EXPIRE_MS = 60 * 1000;
+    private static final long DEF_EXPIRE_SECONDS = 60;
 
     // 这里直接使用常量缓存key，缓存数组
     @LightCacheable(value = "orders", key = G_KEY)
@@ -84,25 +84,48 @@ public class OrderService {
      * 模拟根据订单id查询
      * @param orderId  订单id
      */
-    // key支持SpEL表达式用于采集方法参数值来生成key，这里的discardStrategy和expire只作用于order缓存对象，覆盖全局里的配置
-    @LightCacheable(value = "order", keyPrefix = "order:", key = "#orderId", condition = "#orderId!=null", discardStrategy = LightDiscardStrategy.LazyExpire, expire = DEF_EXPIRE_MS)
-    // SpEL支持调用静态方法生成缓存key
-//    @LightCacheable(value = "order", key = "T(com.github.yizzuide.milkomeda.demo.light.pref.CacheKeys).ORDER.key", condition = "#orderId!=null", discardStrategy = LightDiscardStrategy.LazyExpire, expire = DEF_EXPIRE_MS)
+    // 参数采集方式生成缓存key
+    @LightCacheable(value = "order", key = "'order:' + #orderId", condition = "#orderId!=null", discardStrategy = LightDiscardStrategy.LazyExpire)
+    // 调用静态方法生成缓存key
+//    @LightCacheable(value = "order", key = "T(com.github.yizzuide.milkomeda.demo.light.pref.CacheKeys).ORDER.key", condition = "#orderId!=null", discardStrategy = LightDiscardStrategy.LazyExpire, expire = DEF_EXPIRE_SECONDS)
     public Order findById(String orderId) {
         log.info("正在从数据库查询：{}", orderId);
         return new Order(orderId, "小明", "1200", new Date());
     }
 
     // 删除缓存
-    @LightCacheEvict(value = "order", keyPrefix = "order:", key = "#orderId")
+    @LightCacheEvict(value = "order", key = "'order:' + #orderId")
     public void  deleteById(String orderId) {
       log.info("删除订单：{}", orderId);
     }
 
     // 更新缓存
-    @LightCachePut(value = "order", keyPrefix = "order:", key = "#orderId", condition = "#orderId!=null")
+    @LightCachePut(value = "order", key = "'order:' + #orderId", condition = "#orderId!=null")
     public Order updateById(String orderId) {
         return new Order(orderId, "小红", "2000", new Date());
     }
+}
+```
+
+### 自定义实例配置的使用例子
+添加一个实例配置
+```yml
+milkomeda:
+  light:
+    l1-expire: 3600
+    l2-expire: 86400
+    strategy: timeline
+  instances:
+      # 缓存实例配置，只缓存到L2并不会过期（没有配置的使用全局默认值），优先级比注解高
+      sms-platform-list:
+        l2-expire: -1
+        only-cache-l2: true
+```
+
+使用注解缓存数据：
+```java
+@LightCacheable(value = "sms-platform-list", key = "'sms:' + #key")
+protected SmsPlatformData getLeftHandPointer(String key) {
+   return new SmsPlatformData();
 }
 ```
