@@ -49,11 +49,11 @@ public class MoonConfig {
         moon.setCacheName("ab-test");
         PercentMoonStrategy moonStrategy = new PercentMoonStrategy();
         moon.setMoonStrategy(moonStrategy);
+        // AB测试阶段值：15%为0，85%为1
         // moon.add(PercentMoonStrategy.parse("15/85"));
         
-       // 设置百分比总量（默认为100)
+        // 设置百分比总量（默认为100)
         moonStrategy.setPercent(10);
-        // AB测试阶段值：15%为0，85%为1
         moon.add(PercentMoonStrategy.parse("3/7"));
         return moon;
     }
@@ -109,11 +109,11 @@ milkomeda:
         cacheName: ab-test
         # 使用百分比分配策略
         moonStrategyClazz: com.github.yizzuide.milkomeda.moon.PercentMoonStrategy
-        # 20%的0，90%的1
-        # phases: [20, 90]
+        # 20%的0，80%的1
+        # phases: [20, 80]
         # 缩小总占百分比，使分配更均匀
         percent: 10
-        phases: [2, 9] 
+        phases: [2, 8] 
 ```
 
 3. 使用
