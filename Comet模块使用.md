@@ -51,11 +51,10 @@ public class UserController {
 }
 ```
 
-## 二、请求日志收集到库
-日志收集时，通过内部自动启用的扩展模块`Collector`来分Tag收集，`Collector`模块结合了`Comet`和`Pillar`的优点，使日志收集更简单。
+## 二、日志收集之注解方式
 
 ### 1.定义扩展元数据
-可选，可以直接使用WebCometData，然后通过`setAttachment`设置日志实体对象
+可选，可以直接使用WebCometData，然后通过`setAttachment`设置日志实体对象。
 ```java
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -110,14 +109,82 @@ public class ProfileAPICollector implements Collector {
 
 ### 3. 在方法上添加收集注解
 ```java
-@RequestMapping("feature")
-@Comet(apiCode = "1.1", name = "上传用户特征", tag = "PROFILE", prototype = ProfileWebCometData.class)
-public ResponseEntity<Map<String, String>> feature(@RequestParam Map<String, String> params) {
-    Map<String, String> map = new HashMap<>();
-    map.put("code", "200");
-    map.put("data", null);
-    // throw new RuntimeException("出错了");
-    return ResponseEntity.ok(map);
+@Slf4j
+@RestController
+@RequestMapping("collect")
+public class CollectController {
+    @RequestMapping("feature")
+    @Comet(apiCode = "1.1", name = "上传用户特征", tag = "PROFILE", prototype = ProfileWebCometData.class)
+    public ResponseEntity<Map<String, String>> feature(@RequestParam Map<String, String> params) {
+        collectService.save(1, params);
+        Map<String, String> map = new HashMap<>();
+        map.put("code", "200");
+        map.put("data", null);
+        // throw new RuntimeException("出错了");
+        return ResponseEntity.ok(map);
+    }
+}
+```
+
+## 二、日志收集之yml配置方式
+### 1. 配置
+配置里字段带使用`[我是别名]`为专门定制的别名语法，用于可以自动从消息响应体获取字段相应的值，如：`error-stack[innerErrInfoDesc]`，`error-stack`为框架定制查找的字段，而`innerErrInfoDesc`是消息响应体里字段名。
+```yml
+milkomeda:
+  comet:
+    # 日志收集器
+    collector:
+      enable-tag: true
+      tags:
+        product-tag:
+          # 错误条件：由于异常可能被 @ControllerAdvice 吞没，拦截器就获取不到异常
+          failure-condition:
+            # 忽略正常的响应
+            ignore-code[code]: 1
+            # 错误信息记录
+            error-stack-msg[innerErrInfo]:
+            error-stack[innerErrInfoDesc]:
+          paths: ["/collect/product/*"]
+```
+
+### 2. 创建标签收集器
+```java
+@Slf4j
+// @CometCollectorHandler可以指定日志收集器的tag，不指定的情况下为默认的bean名，如：ProductTagCollector -> productTagCollector
+@CometCollectorHandler(tag = "product-tag")
+public class ProductTagCollector extends TagCollector {
+    @Override
+    public void prepare(CometData params) {
+      log.info("prepare - {}", params);
+    }
+
+    @Override
+    public void onSuccess(CometData params) {
+        log.info("onSuccess - {}", params);
+    }
+
+    @Override
+    public void onFailure(CometData params) {
+        log.info("onFailure - {}", params);
+    }
+}
+```
+
+### 3. 定义请求方法
+```java
+@Slf4j
+@RestController
+@RequestMapping("collect")
+public class CollectController {
+    @RequestMapping("product/click")
+    public ResponseEntity<Map<String, String>> click(@RequestParam("productId") String productId) {
+        log.info("用户点击了产品：{}", productId);
+        Map<String, String> map = new HashMap<>();
+        map.put("code", "200");
+        map.put("data", null);
+        // throw new RuntimeException("出错了");
+        return ResponseEntity.ok(map);
+    }
 }
 ```
 
@@ -128,7 +195,7 @@ public ResponseEntity<Map<String, String>> feature(@RequestParam Map<String, Str
 milkomeda:
   comet:
     # 请求日志打印
-    url-log:
+    logger:
       enable: true
       # 根据路径匹配策略
       strategy:
