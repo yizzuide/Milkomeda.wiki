@@ -52,7 +52,7 @@ public class UserController {
 ```
 
 ## 二、请求日志收集到库
-此功能需要与扩展模块`Collector`来使用，`Collector`模块结合了`Comet`和`Pillar`的优点，使日志收集更简单。
+日志收集时，通过内部自动启用的扩展模块`Collector`来分Tag收集，`Collector`模块结合了`Comet`和`Pillar`的优点，使日志收集更简单。
 
 ### 1.定义扩展元数据
 可选，可以直接使用WebCometData，然后通过`setAttachment`设置日志实体对象
