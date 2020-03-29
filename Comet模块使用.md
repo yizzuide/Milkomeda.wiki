@@ -22,8 +22,7 @@ Comet模块基于Spring MVC框架，用于请求方法数据、业务方法数�
 </dependency>
 ```
 
-## 一、接口日志打印
-### 1. 启用模块
+## 启用模块
 ```java
 @EnableComet
 @SpringBootApplication
@@ -34,7 +33,8 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-### 2. 请求方法输出日志
+## 一、接口日志打印
+### 请求方法输出日志
 ```java
 @RestController
 @RequestMapping("user")
@@ -51,21 +51,11 @@ public class UserController {
 }
 ```
 
-## 二、统一请求日志收集到库
+## 二、请求日志收集到库
 此功能需要与扩展模块`Collector`来使用，`Collector`模块结合了`Comet`和`Pillar`的优点，使日志收集更简单。
 
-### 1. 开启模块
- ```java
-@EnableCometCollector
-@SpringBootApplication
-public class MilkomedaDemoApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(MilkomedaDemoApplication.class, args);
-    }
-}
-```
-
-### 2. 定义扩展元数据
+### 1.定义扩展元数据
+可选，可以直接使用WebCometData，然后通过`setAttachment`设置日志实体对象
 ```java
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -74,7 +64,7 @@ public class ProfileWebCometData extends WebCometData {
 }
 ```
 
-### 3.定义收集器
+### 2.定义收集器
 ```java
 @Slf4j
 @Component
@@ -118,7 +108,7 @@ public class ProfileAPICollector implements Collector {
 }
 ```
 
-### 4. 在方法上添加收集注解
+### 3. 在方法上添加收集注解
 ```java
 @RequestMapping("feature")
 @Comet(apiCode = "1.1", name = "上传用户特征", tag = "PROFILE", prototype = ProfileWebCometData.class)
@@ -132,18 +122,8 @@ public ResponseEntity<Map<String, String>> feature(@RequestParam Map<String, Str
 ```
 
 ## 三、统一请求URL日志打印
-### 1. 开启模块
- ```java
-@EnableComet
-@SpringBootApplication
-public class MilkomedaDemoApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(MilkomedaDemoApplication.class, args);
-    }
-}
-```
 
-### 2. 配置
+### 1. 配置
 ```yml
 milkomeda:
   comet:
@@ -161,7 +141,7 @@ milkomeda:
           tpl: url->{uri},method->{method}
 ```
 
-### 3.解析不能识别的占位符
+### 2.解析不能识别的占位符
 默认下，可以自动识别：uri、uid、method、params、token（如果有请求头的token名的key)
 ```java
 @Slf4j
