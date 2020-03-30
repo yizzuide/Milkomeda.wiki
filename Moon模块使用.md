@@ -13,12 +13,12 @@ Moon模块是基于Spring Data Redis的封装，依赖于*Light*模块的缓存�
 
 
 ## 安装
-当前文档使用的版本为2.8.0，使用以下坐标安装：
+当前文档使用的版本为3.0.0，使用以下坐标安装：
 ```xml
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>2.8.0</version>
+  <version>3.0.0</version>
 </dependency>
 
 <!-- redis -->
