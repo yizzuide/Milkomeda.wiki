@@ -52,8 +52,16 @@ public class UserController {
 ```
 
 ## 二、日志收集之注解方式
+### 1. 配置
+```yml
+milkomeda:
+  comet:
+    # 日志收集器
+    collector:
+      enable: true
+```
 
-### 1.定义扩展元数据
+### 2. 定义扩展元数据
 可选，可以直接使用WebCometData，然后通过`setAttachment`设置日志实体对象。
 ```java
 @Data
@@ -63,7 +71,7 @@ public class ProfileWebCometData extends WebCometData {
 }
 ```
 
-### 2.定义收集器
+### 3. 定义收集器
 ```java
 @Slf4j
 @Component
@@ -107,7 +115,7 @@ public class ProfileAPICollector implements Collector {
 }
 ```
 
-### 3. 在方法上添加收集注解
+### 4. 在方法上添加收集注解
 ```java
 @Slf4j
 @RestController
@@ -134,6 +142,7 @@ milkomeda:
   comet:
     # 日志收集器
     collector:
+      enable: true
       enable-tag: true
       tags:
         product-tag:
