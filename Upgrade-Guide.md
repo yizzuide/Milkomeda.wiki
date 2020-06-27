@@ -1,3 +1,16 @@
+### 3.0 Release
+Milkomeda 3.0 is now available（April 2020). 
+
+- YML config promoted to first class of development, allow developers to used quickly. （YML配置提升为开发的一等公民，使开发者可以快速接入模块。）
+- A new moudle called `Hydrogen`, the infrastructure functions of Spring and SpringMVC are all taken over, and the utility functions are explored from the source level.（新增`Hydrogen`模块，对Spring, SpringMVC的基础建设功能全部包揽，从源码级发掘实用功能。）
+- The aggregation ability of functional modules is strengthened to achieve the improvement of the small world within the big world. （功能模块聚合能力加强，做到大世界内有小世界的改进。）
+
+### Migrating to 3.x from 2.x
+
+- [Comet] Moving `com.github.yizzuide.milkomeda.comet` to `com.github.yizzuide.milkomeda.comet.core`, because of addition `Collector` and `Logger`.（模块包由`com.github.yizzuide.milkomeda.comet`迁移到`com.github.yizzuide.milkomeda.comet.core`，因为该模块聚合了`Collector`和`Logger`。）
+- [Pulsar] Removed `timeoutCallback` and `errorCallback` of settings, using `Uniform` of `Hydrogen` for instead.（删除了`timeoutCallback` 和 `errorCallback`回调设置，替换为`Hydrogen`的`Uniform`统一处理异常响应配置方式。）
+
+
 ## 2.0 Release
 Milkomeda 2.0 is now available (Dec 2019).
 
