@@ -1,28 +1,18 @@
-## 版本要求
-*1.6.0+*
+## Instructions（模块说明）
+Comet Component base on Spring MVC, use for print, collect request and response log, include exception.
 
-## 模块说明
 Comet模块基于Spring MVC框架，用于请求方法数据、业务方法数据收集，包括入参、返回数据、异常信息。
 
-## 核心API
-`Comet`提供了如下配置项：
-- `apiCode`: 标记接口序列号。如 ：1.1
-- `description`: 接口说明。
-- `requestType`: 请求类型。如：1: 前台请求（默认） 2：第三方服务器推送
-- `tag`: 日志收集标签，用于特殊业务的分类，一般不用设置。
-- `prototype`: 日志数据原型类，与tag 对应，用于分类收集不同的类型数据，默认为`CometData`。
-
-## 安装
-当前文档使用的版本为3.0.0，使用以下坐标安装：
+## Dependencies（依赖）
 ```xml
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>3.0.0</version>
+  <version>3.12.1</version>
 </dependency>
 ```
 
-## 启用模块
+## Enable with annotation（启用模块）
 ```java
 @EnableComet
 @SpringBootApplication
@@ -33,7 +23,72 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-## 一、接口日志打印
+## Print request/response log（打印请求响应日志）
+### 1.Config with `application.yml`（在`application.yml`里配置）
+```
+milkomeda:
+  comet:
+    # Enable for read request body (defualt is false)
+    # 记录body里的json数据需要开启（默认不开启）
+    enable-read-request-body: true
+    # Enable for read response body (defualt is false, enable if only using `HttpServletResponse` to wirte reponse)
+    # 读取Response时需要开启（默认不开启，如果使用`HttpServletResponse`来写出则需要开启）
+    enable-read-response-body: true
+    # Enable log impl
+    # 开启统一日志打印
+    logger:
+      enable: true
+      # Eanble print response (defualt is false, due to the performance)
+      # 开启打印响应数据（默认不开启）
+      enable-response: true
+      # Config print with strategy
+      # 根据路径匹配策略
+      strategy:
+          # Match request url
+          # 匹配请求路径
+        - paths: ["/**"]
+          # Custom print log out format what you want with template synatx, `uri`, `method`, `params` is constant value from request, `$header` is request header scope value, `$params` is request param scope value, and `uid` is custom parsing value
+          # 根据你想要输出的格式自定义模板，其中`uri`, `method`, `params`为固定的请求常量值，`$header`是请求头域，`$params`是请求参数域, `uid`为自定义解析值 
+          tpl: url->{uri},method->{method},parameters->{params},token->{$header.token},dataId->{$params.data.id},uid->{uid}
+        - paths: ["/collect/usage"]
+          # Set type is reponse log
+          # 设置打印为响应类型（默认为请求类型）
+          type: RESPONSE 
+          tpl: "{\"url\": \"{uri}\", \"resp\": {resp}}"
+        - paths: ["/error/**"]
+          tpl: url->{uri},method->{method}
+```
+
+### 2.Custom parsing value（解析不能识别的占位符）
+```java
+@Slf4j
+@Configuration
+public class CometConfig {
+    @Bean
+    public CometUrlLogResolver cometUrlLogResolver() {
+        return (k, request) -> {
+            if ("uid".equals(k)) {
+                String token = request.getHeader("token");
+                // Assume that the first four digits is user id, for example.
+                // 假设以前四位为用户id
+                return StringUtils.isBlank(token) ? null : token.substring(0, 4);
+            }
+            return null;
+        };
+    }
+}
+```
+
+
+## Collect request/response log（收集请求响应日志）
+### 核心API
+`Comet`提供了如下配置项：
+- `apiCode`: 标记接口序列号。如 ：1.1
+- `description`: 接口说明。
+- `requestType`: 请求类型。如：1: 前台请求（默认） 2：第三方服务器推送
+- `tag`: 日志收集标签，用于特殊业务的分类，一般不用设置。
+- `prototype`: 日志数据原型类，与tag 对应，用于分类收集不同的类型数据，默认为`CometData`。
+
 ### 请求方法输出日志
 ```java
 @RestController
@@ -51,8 +106,8 @@ public class UserController {
 }
 ```
 
-## 二、日志收集之注解方式
-### 1. 配置
+### 1.日志收集之注解方式
+#### 1.1.配置
 ```yml
 milkomeda:
   comet:
@@ -61,7 +116,7 @@ milkomeda:
       enable: true
 ```
 
-### 2. 定义扩展元数据
+#### 1.2.定义扩展元数据
 可选，可以直接使用WebCometData，然后通过`setAttachment`设置日志实体对象。
 ```java
 @Data
@@ -71,7 +126,7 @@ public class ProfileWebCometData extends WebCometData {
 }
 ```
 
-### 3. 定义收集器
+#### 1.3.定义收集器
 ```java
 @Slf4j
 @Component
@@ -115,7 +170,7 @@ public class ProfileAPICollector implements Collector {
 }
 ```
 
-### 4. 在方法上添加收集注解
+#### 1.4.在方法上添加收集注解
 ```java
 @Slf4j
 @RestController
@@ -134,8 +189,8 @@ public class CollectController {
 }
 ```
 
-## 二、日志收集之yml配置方式
-### 1. 配置
+### 2.日志收集之yml配置方式
+### 2.1.配置
 配置里字段带使用`[我是别名]`为专门定制的别名语法，用于可以自动从消息响应体获取字段相应的值，如：`error-stack[innerErrInfoDesc]`，`error-stack`为框架定制查找的字段，而`innerErrInfoDesc`是消息响应体里字段名。
 ```yml
 milkomeda:
@@ -156,7 +211,7 @@ milkomeda:
           paths: ["/collect/product/*"]
 ```
 
-### 2. 创建标签收集器
+### 2.2.创建标签收集器
 ```java
 @Slf4j
 // @CometCollectorHandler可以指定日志收集器的tag，不指定的情况下为默认的bean名，如：ProductTagCollector -> productTagCollector
@@ -179,7 +234,7 @@ public class ProductTagCollector extends TagCollector {
 }
 ```
 
-### 3. 定义请求方法
+### 2.3.定义请求方法
 ```java
 @Slf4j
 @RestController
@@ -197,49 +252,7 @@ public class CollectController {
 }
 ```
 
-## 三、统一请求URL日志打印
-
-### 1. 配置
-```yml
-milkomeda:
-  comet:
-    # 请求日志打印
-    logger:
-      enable: true
-      # 根据路径匹配策略
-      strategy:
-        -
-          paths: ["/**"]
-          # 匹配当前路径的输出模板
-          tpl: url->{uri},userId:{uid},token:{token},method->{method},parameters->{params}
-        -
-          paths: ["/error/**"]
-          tpl: url->{uri},method->{method}
-```
-
-### 2.解析不能识别的占位符
-默认下，可以自动识别：uri、uid、method、params、token（如果有请求头的token名的key)
-```java
-@Slf4j
-@Configuration
-public class CometConfig {
-    @Bean
-    public CometUrlLogResolver cometUrlLogResolver() {
-        return (k, request) -> {
-            // UrlLog解析uid占位符
-            if ("uid".equals(k)) {
-                String token = request.getHeader("token");
-                // 假设以前四位为用户id
-                return StringUtils.isBlank(token) ? null : token.substring(0, 4);
-            }
-            return null;
-        };
-    }
-}
-```
-
-
-## 四、Spring MVC扩展
+## Spring MVC扩展
 ### 强大的参数转换注解
 Form表单数据解析方式支持GET、POST，JSON数据解析只能是POST
 ```java
