@@ -1,1 +1,4 @@
-Welcome to the Milkomeda wiki!
+Mikomeda is base on Spring Boot to create Self-registered generic components for bussiness project, less code (only yml config), more creative. (Mikomeda是一个基于Spring boot的框架，用于业务项目接入一些自注册的通用组件，更少的代码（仅有yml配置），更多的创造价值。)
+
+Components doc list as below（下面是一些组件文档索引）:
+- Comet
