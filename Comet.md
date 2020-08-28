@@ -1,5 +1,5 @@
 ## Instructions（模块说明）
-Comet base on Spring MVC, use for print/collect request and response log, include exception.
+Comet base on Spring MVC, used for record request and response log, include exception.
 
 Comet模块基于Spring MVC框架，用于请求方法数据、业务方法数据收集，包括入参、返回数据、异常信息。
 
@@ -82,7 +82,7 @@ public class CometConfig {
 ```
 
 
-## Collect request/response log（收集请求响应日志）
+## Collect request and response log（收集请求响应日志）
 ### `@Comet` Anonation API（`@Comet`注解API说明）
 - `apiCode`: The serial number of the requested method handler, such as 1.1.（标记请求接口序列号，如：1.1）
 - `description`: The description of the requested method handler.（接口说明）
@@ -156,7 +156,7 @@ public class ProfileAPICollector implements Collector {
 }
 ```
 
-#### 1.4 Add `@Comet` on request method of controller（添加注解`@Comet`到请求方法上）
+#### 1.4 Add `@Comet` on request method of controller（添加注解`@Comet`到控制器请求方法上）
 ```java
 @RestController
 @RequestMapping("user")
@@ -173,32 +173,44 @@ public class UserController {
 }
 ```
 
-### 2. 日志收集之yml配置方式
-### 2.1 配置
-配置里字段带使用`[我是别名]`为专门定制的别名语法，用于可以自动从消息响应体获取字段相应的值，如：`error-stack[innerErrInfoDesc]`，`error-stack`为框架定制查找的字段，而`innerErrInfoDesc`是消息响应体里字段名。
+### 2. Collect log using tag collecor（日志收集之标签收集器）
+### 2.1 Add config in `application.yml`（添加配置）
+The `key1[key2]` form is alias syntax in order to resolve the corresponding key, where `key1` is fixed for fromework for extract value from reponse data, such as `error-stack`, `key2` is reponse key.
+
+配置里字段带使用`[]`为专门定制的别名语法，用于可以自动从消息响应体获取字段相应的值，如：`key1[key2]`，`key1`为框架定制查找的字段，而`key2`是消息响应体里字段名。
+
 ```yml
 milkomeda:
   comet:
-    # 日志收集器
     collector:
       enable: true
+      # Enable tag collector
+      # 这种方式下需要开启
       enable-tag: true
+      # Config tag list
+      # 标签配置列表
       tags:
+        # Add arbitrary tag name what you like
+        # 添加任意的标签名
         product-tag:
-          # 错误条件：由于异常可能被 @ControllerAdvice 吞没，拦截器就获取不到异常
-          failure-condition:
-            # 忽略正常的响应
-            ignore-code[code]: 1
-            # 错误信息记录
+          include: ["/collect/product/*"]
+          # Bussiness reponse code monitor, if you use the HTTP standard code as a response, ignore it
+          # 业务异常码监控，如果你使用标准的HTTP码来响应，不用配置下面的（国内一般不存在的）
+          exception-monitor:
+            # Ignore normal code, othes recognized as exception
+            # 忽略正常的响应码
+            ignore-code[code]: 0
+            # Exception message and stack info extracted from [Hydrogen/Uniform] component
+            # 错误信息记录，从[Hydrogen/Uniform]中提取的异常消息**innerErrInfo**和异常调用栈**innerErrInfoDesc**
             error-stack-msg[innerErrInfo]:
             error-stack[innerErrInfoDesc]:
-          paths: ["/collect/product/*"]
 ```
 
-### 2.2 创建标签收集器
+### 2.2 Create tag collector（创建标签收集器）
 ```java
 @Slf4j
-// @CometCollectorHandler可以指定日志收集器的tag，不指定的情况下为默认的bean名，如：ProductTagCollector -> productTagCollector
+// Add this annotation to correspond to the configured tag name, That is "product-tag".
+// 指定日志收集器的tag，不指定的情况下为默认的bean名，如：ProductTagCollector -> productTagCollector
 @CometCollectorHandler(tag = "product-tag")
 public class ProductTagCollector extends TagCollector {
     @Override
@@ -218,7 +230,7 @@ public class ProductTagCollector extends TagCollector {
 }
 ```
 
-### 2.3 定义请求方法
+### 2.3 A request method simple（定义请求方法）
 ```java
 @Slf4j
 @RestController
@@ -226,24 +238,25 @@ public class ProductTagCollector extends TagCollector {
 public class CollectController {
     @RequestMapping("product/click")
     public ResponseEntity<Map<String, String>> click(@RequestParam("productId") String productId) {
-        log.info("用户点击了产品：{}", productId);
+        log.info("user click：{}", productId);
         Map<String, String> map = new HashMap<>();
-        map.put("code", "200");
+        // reponse a normal bussiness code
+        map.put("code", "0");
         map.put("data", null);
-        // throw new RuntimeException("出错了");
         return ResponseEntity.ok(map);
     }
 }
 ```
 
-## Spring MVC扩展
-### 强大的参数转换注解
+## Advanced（高级使用）
+### Request param convert anonation（参数转换注解）
+Support request content-type both `multipart/form-data` and `application/json` type convert to java bean.
+
 Form表单数据解析方式支持GET、POST，JSON数据解析只能是POST
 ```java
     @PostMapping("usage")
-    // @CometParam注解提供支持接收form表单数据、JSON数据（特别适用于不知道第三方回调的方式下）
     public ResponseEntity<String> usage(@CometParam Map<String, String> params) {
-        log.info("请求参数：{}", params);
+        log.info("request params：{}", params);
         return ResponseEntity.ok("ok");
     }
 ```
