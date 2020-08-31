@@ -1,7 +1,7 @@
 ## Instructions（模块说明）
 Comet base on Spring MVC, used for record request and response log, include exception.
 
-Comet模块基于Spring MVC框架，用于请求方法数据、业务方法数据收集，包括入参、返回数据、异常信息。
+Comet模块基于Spring MVC，用于请求方法数据、业务方法数据收集，包括入参、返回数据、异常信息。
 
 ## Dependencies（依赖）
 ```xml
@@ -250,7 +250,7 @@ public class CollectController {
 
 ## Advanced（高级使用）
 ### Request param convert anonation（参数转换注解）
-Support request content-type both `multipart/form-data` and `application/json` type convert to java bean.
+Support request content-type both `multipart/form-data` and `application/json` type.
 
 Form表单数据解析方式支持GET、POST，JSON数据解析只能是POST
 ```java
@@ -260,3 +260,6 @@ Form表单数据解析方式支持GET、POST，JSON数据解析只能是POST
         return ResponseEntity.ok("ok");
     }
 ```
+> NOTE: If request content-type is `application/json` with POST method, must add config `milkomeda.comet.enable-read-request-body=true`
+
+> 注意：如果请求方式是POST，content-type为`application/json`，则需要添加配置`milkomeda.comet.enable-read-request-body=true`
