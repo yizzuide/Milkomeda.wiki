@@ -1,34 +1,39 @@
-## 版本要求
-*1.6.0+*
+## Instructions（模块说明）
+The Pillar provide various solutions to the if/else split problem. it can be apply in both pure java and Spring MVC.
 
-## 模块说明
-Pillar模块用于if/else业务代码拆分，解决if/else过多且业务逻辑过长问题。
+Pillar模块提供了各种用于拆分if/else嵌套地狱的问题，可以应用在纯Java环境或Spring MVC。
 
-## 核心API
-- `Pillar<P, R>`：单业务线需要实现的接口，`P`表示入参，`R`表示结果数据。
-- `PillarExecutor<P, R>`：业务线执行器，根据业务标识符执行相应`Pillar`。
+## Dependencies（依赖）
+```xml
+<dependency>
+  <groupId>com.github.yizzuide</groupId>
+  <artifactId>milkomeda-spring-boot-starter</artifactId>
+  <version>3.12.1</version>
+</dependency>
+```
 
-## 使用方式
-先定义业务线的检举类型，需要实现`PillarType`接口：
-```java
+## Example of using execution streaming (执行分流案例）
+### 1. Define types（定义类型）
+The interface `PillarType` map `identifier` for key and `pillarType` name for value.
+
+`PillarType`接口绑定了`identifier`标识符和`pillarType`路径名。
+```
+@Getter
+@AllArgsConstructor
 public enum TradeType implements PillarType {
-    // 支付
     PAY(1, "PAY"),
-    // 充值
     RECHARGE(2, "RECHARGE"),
     ;
 
-    private Integer type;
-    private String typeName;
+    private final Integer type;
+    private final String typeName;
 
 
-    // 匹配的标识符
     @Override
     public Object identifier() {
         return type;
     }
 
-    // 匹配的业务类型名
     @Override
     public String pillarType() {
         return typeName;
@@ -36,11 +41,15 @@ public enum TradeType implements PillarType {
 }
 ```
 
-加入一下配置：
+### 2. Config Executor
+The `Pillar<P, R>` is a branch of a different business path which `P` is in parameter，`R` is out result, the `PillarExecutor` is path executor.
+
+`Pillar<P, R>`是是一个不同业务路径分支，其中的`P`表示入参，`R`表示结果数据，`PillarExecutor`为路径执行器。
 ```java
 @Configuration
 public class PillarConfig {
 
+    // Auto inject Pillar type component
     @Autowired
     private List<Pillar<Map<String, String>, ReturnData>> pillars;
 
@@ -53,23 +62,21 @@ public class PillarConfig {
 }
 ```
 
-创建几个例子中使用到的业务线：
+### 3. Define pillar components
 ```java
 @Component
 public class PayPillar implements Pillar<Map<String, String>, ReturnData> {
-    // 当前业务线支持的类型
     @Override
     public String supportType() {
+        // return current pillar type name in this hook method
+        // 返回勾方法需要的pillarType路径名
         return TradeType.PAY.getTypeName();
     }
-
-    // 业务处理方法
     @Override
     public void process(Map<String, String> params, ReturnData result) {
-      log.info("正在组装支付的参数：{}", params);
-      log.info("调用第三方支付平台来完成支付");
-        // 解析第三方支付平台的返回结果。。
-        // 响应处理结果
+      log.info("invoke for pay：{}", params);
+        // Some bussiness code.. 
+        // Add response data
         result.setCode("200");
         result.setSuccess(true);
     }
@@ -81,52 +88,43 @@ public class RechargePillar implements Pillar<Map<String, String>, ReturnData> {
     public String supportType() {
         return TradeType.RECHARGE.getTypeName();
     }
-
     @Override
     public void process(Map<String, String> params, ReturnData result) {
-        log.info("正在组装充值的参数：{}", params);
-        log.info("调用第三方支付平台来完成充值");
-        // 解析第三方支付平台的返回结果。。
-        // 响应处理结果
+      log.info("invoke for recharge：{}", params);
+        // Some bussiness code.. 
+        // Add response data
         result.setCode("200");
         result.setSuccess(true);
     }
 }
 ```
 
-在控制器中的应用：
+### 4. Executing in request method（在请求方法中执行）
 ```java
-@RequestMapping("pay")
-public class PayController {
-
     @Autowired
     private PillarExecutor<Map<String, String>, ReturnData> pillarExecutor;
 
-    /**
-     * 第三方平台银行卡预支付
-     * @param params type 支付类型：1支付，2充值
-     * @return ReturnData
-     */
     @RequestMapping("bankcardPrepay")
     public ResponseEntity<ReturnData> bankcardPrepay(@RequestParam Map<String, String> params) {
+        // Get pillar identifier
+        // 获取标识符
         String type = params.get("type");
-        // 获取匹配标识符
+        // Get pillar type name from pillar identifier
+        // 通过标识符从类型映射中解析出路径名
         String pillarType = PillarRecognizer.typeOf(TradeType.values(), type);
 
-        // 创建返回对象
         ReturnData returnData = new ReturnData();
         if (pillarType == null) {
             returnData.setCode("400");
             returnData.setSuccess(false);
-            returnData.setMsg("type 参数错误");
+            returnData.setMsg("type param error");
             return ResponseEntity.ok(returnData);
         }
 
-        // 将 if/else 分支分流
+        // Execute pillar type path
+        // 执行业务路径分流
         pillarExecutor.execute(pillarType, params, returnData);
 
         return ResponseEntity.ok(returnData);
     }
-    
-}
 ```
