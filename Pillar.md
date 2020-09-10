@@ -12,12 +12,54 @@ Pillar模块提供了各种用于拆分if/else嵌套地狱的问题，可以应�
 </dependency>
 ```
 
-## Example of using execution streaming (执行分流案例）
+## Example of using entry point dispatcher（节点派发案例）
+### 1. Enable with annotation（启用模块）
+```java
+@EnablePillar
+@SpringBootApplication
+public class MilkomedaDemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(MilkomedaDemoApplication.class, args);
+    }
+}
+```
+
+### 2. Define entry point
+```java
+// Add `@PillarEntryHandler` for handle entry point, the tag `market` can be using arbitrary business name.
+// 添加`@PillarEntryHandler`用于处理节点派发，`market`的tag名可以是任意的业务名。
+@PillarEntryHandler(tag = "market")
+@Component
+public class MarketServiceImpl implements MarketService {
+
+    @PillarEntryPoint(code = "api.v1.check")
+    public String check(Map<String, Object> params) {
+        log.info("check: {}", params);
+        return "OK";
+    }
+
+    @PillarEntryPoint(code = "api.v1.push")
+    public String push(Map<String, Object> params) {
+        log.info("push: {}", params);
+        return "OK";
+    }
+}
+```
+
+### 3. Dispatch in request method（在请求方法里使用）
+```java
+    @RequestMapping("market/api/{method}")
+    public String handleCallback(@RequestParam Map<String, Object> params, @PathVariable("method") String code) {
+        return PillarEntryDispatcher.dispatch("market", code, params);
+    }
+```
+
+## Example of using execution path (执行分流案例）
 ### 1. Define types（定义类型）
 The interface `PillarType` map `identifier` for key and `pillarType` name for value.
 
 `PillarType`接口绑定了`identifier`标识符和`pillarType`路径名。
-```
+```java
 @Getter
 @AllArgsConstructor
 public enum TradeType implements PillarType {
