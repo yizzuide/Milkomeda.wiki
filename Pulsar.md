@@ -116,6 +116,7 @@ public class QueueListener implements ApplicationListener<ContextRefreshedEvent>
 
 ## Other API（其它API使用）
 Commit an asynchronous task:
+提交一个立即执行的异步任务到线程池：
 ```java
 PulsarHolder.getPulsar().post(() -> System.out.println("pulsar"));
 ```
