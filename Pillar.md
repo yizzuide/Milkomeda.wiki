@@ -116,7 +116,7 @@ public class PayPillar implements Pillar<Map<String, String>, ReturnData> {
     }
     @Override
     public void process(Map<String, String> params, ReturnData result) {
-      log.info("invoke for pay：{}", params);
+        log.info("invoke for pay：{}", params);
         // Some bussiness code.. 
         // Add response data
         result.setCode("200");
@@ -132,7 +132,7 @@ public class RechargePillar implements Pillar<Map<String, String>, ReturnData> {
     }
     @Override
     public void process(Map<String, String> params, ReturnData result) {
-      log.info("invoke for recharge：{}", params);
+        log.info("invoke for recharge：{}", params);
         // Some bussiness code.. 
         // Add response data
         result.setCode("200");
