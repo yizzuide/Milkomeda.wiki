@@ -4,6 +4,7 @@ Mikomeda是一个基于Spring boot的框架，用于业务项目接入一些自�
 
 ## Components doc
 - [Comet](https://github.com/yizzuide/Milkomeda/wiki/Comet)
+- [Pulsar](https://github.com/yizzuide/Milkomeda/wiki/Pulsar)
 
 ## Migration Guides
 [Migration Guides](https://github.com/yizzuide/Milkomeda/wiki/Upgrade-Guide)
