@@ -141,7 +141,7 @@ public class RechargePillar implements Pillar<Map<String, String>, ReturnData> {
 }
 ```
 
-### 4. Executing in request method（在请求方法中执行）
+### 4. Usage in request method（在请求方法中执行）
 ```java
     @Autowired
     private PillarExecutor<Map<String, String>, ReturnData> pillarExecutor;
@@ -169,4 +169,44 @@ public class RechargePillar implements Pillar<Map<String, String>, ReturnData> {
 
         return ResponseEntity.ok(returnData);
     }
+```
+
+## Example of state machine
+### Define state
+```java
+public enum MarketCallbackState implements PillarState {
+    approveFeedback(0) {
+        @Override
+        public Map<String, Object> buildParams(Map<String, Object> data) {
+          // build and return params map...
+        }
+    },
+    orderFeedback(2) {
+        @Override
+        public Map<String, Object> buildParams(Map<String, Object> data) {
+          // build and return params map...
+        }
+    };
+    
+    private final int state;
+
+    MarketCallbackState(int state) {
+        this.state = state;
+    }
+
+    @Override
+    public String getState() {
+        return String.valueOf(state);
+    }
+
+    public abstract Map<String, Object> buildParams(Map<String, Object> data);
+}
+```
+
+### 2. Begin Usage
+```java
+    Map<String, Object> data = new HashMap<>();
+    // Add business data...
+    Map<String, Object> params = PillarState.of(String.valueOf(mkEpochCallback.getType()), MarketCallbackState.class, 
+        MarketCallbackState.values()).buildParams(data);
 ```
