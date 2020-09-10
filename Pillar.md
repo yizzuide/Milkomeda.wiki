@@ -206,7 +206,9 @@ public enum MarketCallbackState implements PillarState {
 ### 2. Begin Usage
 ```java
     Map<String, Object> data = new HashMap<>();
+    // The method `getDynamicType` is example get from data source, such as mysql.
+    // 方法`getDynamicType`是从数据源获取记录type，比如: mysql。
     // Add business data...
-    Map<String, Object> params = PillarState.of(String.valueOf(mkEpochCallback.getType()), MarketCallbackState.class, 
+    Map<String, Object> params = PillarState.of(String.valueOf(getDynamicType()), MarketCallbackState.class, 
         MarketCallbackState.values()).buildParams(data);
 ```
