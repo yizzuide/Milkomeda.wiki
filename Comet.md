@@ -25,7 +25,7 @@ public class MilkomedaDemoApplication {
 
 ## Print request/response log（打印请求响应日志）
 ### 1. Config with `application.yml`（在Spring Boot项目的`application.yml`里配置）
-```
+```yml
 milkomeda:
   comet:
     # Enable for read request body (defualt is false)
