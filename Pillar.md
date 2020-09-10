@@ -171,8 +171,8 @@ public class RechargePillar implements Pillar<Map<String, String>, ReturnData> {
     }
 ```
 
-## Example of state machine
-### 1. Define state
+## Example of state machine （状态机使用案例）
+### 1. Define state（定义状态）
 ```java
 public enum MarketCallbackState implements PillarState {
     approveFeedback(0) {
@@ -203,7 +203,7 @@ public enum MarketCallbackState implements PillarState {
 }
 ```
 
-### 2. Start Usage
+### 2. Start Usage（开始使用）
 ```java
     Map<String, Object> data = new HashMap<>();
     // The method `getDynamicType` is example get from data source, such as mysql.
