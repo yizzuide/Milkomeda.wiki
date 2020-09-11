@@ -23,7 +23,7 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-## Print request/response log（打印请求响应日志）
+## Example of Print request/response log（打印请求响应日志）
 ### 1. Config with `application.yml`（在Spring Boot项目的`application.yml`里配置）
 ```yml
 milkomeda:
@@ -82,7 +82,7 @@ public class CometConfig {
 ```
 
 
-## Collect request and response log（收集请求响应日志）
+## Example of Collect request and response log（收集请求响应日志）
 ### `@Comet` Anonation API（`@Comet`注解API说明）
 - `apiCode`: The serial number of the requested method handler, such as 1.1.（标记请求接口序列号，如：1.1）
 - `description`: The description of the requested method handler.（接口说明）
@@ -173,7 +173,7 @@ public class UserController {
 }
 ```
 
-### 2. Collect log using tag collecor（日志收集之标签收集器）
+### 2. Example of Collect log using tag collecor（日志收集之标签收集器）
 ### 2.1 Add config in `application.yml`（添加配置）
 The `key1[key2]` form is alias syntax in order to resolve the corresponding key, where `key1` is fixed for fromework for extract value from reponse data, such as `error-stack`, `key2` is reponse key.
 
