@@ -37,8 +37,8 @@ milkomeda:
     # 添加多个限制器
     limiters:
       -
-        # Add a idempotent limiter
-        # 去重限制器
+        # Set a limiter instance name
+        # 设置限制器实例名
         name: noRepeatLimiter
         # The URL that needs to be filtered
         # 需要过滤请求URL
@@ -84,6 +84,8 @@ milkomeda:
         name: barrierLimiter
         type: BARRIER
         props:
+          # Add limiters to the filter chain
+          # 添加限制器到过滤链
           chain: ["noRepeatLimiter", "timesLimiter"]
         # Set filter chain order (small Numbers are executed first)
         # 设置排序（数字小的先执行）
