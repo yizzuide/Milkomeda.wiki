@@ -50,6 +50,8 @@ public class MarketServiceImpl implements MarketService {
 ```java
     @RequestMapping("market/api/{method}")
     public String handleCallback(@RequestParam Map<String, Object> params, @PathVariable("method") String code) {
+        // The first param "market" is corresponds to the business name above，second param "code" is corresponds to the entry point above.
+        // 第一个参数“market”对应上面的业务名（business name），第二个参数“code”对应上面的入口点（entry point）。
         return PillarEntryDispatcher.dispatch("market", code, params);
     }
 ```
