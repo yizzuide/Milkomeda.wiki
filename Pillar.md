@@ -24,7 +24,7 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-### 2. Define entry point
+### 2. Define entry point（定义入口节点）
 ```java
 // Add `@PillarEntryHandler` for handle entry point, the tag `market` can be using arbitrary business name.
 // 添加`@PillarEntryHandler`用于处理节点派发，`market`的tag名可以是任意的业务名。
@@ -83,7 +83,7 @@ public enum TradeType implements PillarType {
 }
 ```
 
-### 2. Config Executor
+### 2. Config Executor（配置执行器）
 The `Pillar<P, R>` is a branch of a different business path which `P` is in parameter，`R` is out result, the `PillarExecutor` is path executor.
 
 `Pillar<P, R>`是是一个不同业务路径分支，其中的`P`表示入参，`R`表示结果数据，`PillarExecutor`为路径执行器。
@@ -104,7 +104,7 @@ public class PillarConfig {
 }
 ```
 
-### 3. Define pillar components
+### 3. Register pillar components（注册Pillar组件）
 ```java
 @Component
 public class PayPillar implements Pillar<Map<String, String>, ReturnData> {
@@ -141,7 +141,7 @@ public class RechargePillar implements Pillar<Map<String, String>, ReturnData> {
 }
 ```
 
-### 4. Usage in request method（在请求方法中执行）
+### 4. Usage（开始使用）
 ```java
     @Autowired
     private PillarExecutor<Map<String, String>, ReturnData> pillarExecutor;
@@ -203,10 +203,10 @@ public enum MarketCallbackState implements PillarState {
 }
 ```
 
-### 2. Start Usage（开始使用）
+### 2. Usage（开始使用）
 ```java
     Map<String, Object> data = new HashMap<>();
-    // The method `getDynamicType` is example get from data source, such as mysql.
+    // The method `getDynamicType` is example of get from data source, such as mysql.
     // 方法`getDynamicType`是从数据源获取记录type，比如: mysql。
     // Add business data...
     Map<String, Object> params = PillarState.of(String.valueOf(getDynamicType()), MarketCallbackState.class, 
