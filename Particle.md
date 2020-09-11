@@ -3,9 +3,6 @@ Particle is a limiter which includes idempotent, times, bloom and extendable bar
 
 Particle是一个限制器模块，包含了去重，次数限制，布隆过滤，可扩展组合限制器
 
-
-该模块支持开发者根据自己的业务编写扩展的限制器，需要继承抽象类`LimitHandler`。
-
 ## Dependencies（依赖）
 ```xml
 <dependency>
@@ -99,6 +96,7 @@ milkomeda:
           # Bitmap key
           bitKey: bit_user
           # The amount of data
+          # 用户量
           insertions: 2000000
         # Custom limit key, instructions for using expressions refer to Comet usage documentation
         # 自定义限制key，表达式参考Comet的使用文档
