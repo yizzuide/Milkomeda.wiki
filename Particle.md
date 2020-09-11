@@ -75,7 +75,7 @@ milkomeda:
           # 非application/json类型的响应内容
           # content: success
           code: -1
-          message: 请求超过次数，请稍后再试！
+          message: Request over limit, please try again later!
           # You can add custom response fields with 'addition'
           # 你可以通过addition添加自定义响应字段
           addition:
