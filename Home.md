@@ -7,6 +7,7 @@ Mikomeda是一个基于Spring boot的框架，用于业务项目接入一些自�
 - [Pulsar](https://github.com/yizzuide/Milkomeda/wiki/Pulsar)
 - [Pillar](https://github.com/yizzuide/Milkomeda/wiki/Pillar)
 - [Particle](https://github.com/yizzuide/Milkomeda/wiki/Particle)
+- [Light](https://github.com/yizzuide/Milkomeda/wiki/Light)
 
 ## Migration Guides
 [Migration Guides](https://github.com/yizzuide/Milkomeda/wiki/Upgrade-Guide)
