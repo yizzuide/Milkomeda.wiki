@@ -23,7 +23,7 @@ public class MilkomedaDemoApplication {
 }
 ```
 
-## Example of Change Return Value（修改返回值案例）
+## Example of change return value（修改返回值案例）
 ### 1. Register fusion handler
 ```java
 // Add the `@FusionHandler` annotation to the class to implement the self-registration of the processor
@@ -57,4 +57,24 @@ public class APIResponseDataHandler {
         // 返回错误
         return FusionConverter.buildError("query fail");
     }
+```
+
+## Example of conditional execution（条件执行案例）
+The `allowed` and `fallback` attribute method of `@Fusion` are support Spring EL，which first is condition, second is invoke method, `fallback` will invoke replace original if `allowed` is return false.
+
+`@Fusion`注解的属性`allowed`和`fallback`都支持Spring EL，第一个是条件表达式，第二个方法调用。如果`allowed`返回为false，源业务方法会被替换为`fallback`指定的方法调用
+```java
+@Slf4j
+@Service("productService")
+public class ProductServiceImpl implements ProductService {
+    @Fusion(allowed = "@env.get('spring.profiles.active') == 'prod'", fallback = "@productService.pushNotCheck(#product, #delay)")
+    @Override
+    public void push(Product product, boolean delay) {
+        log.info("push product：{}", product.getName());
+    }
+
+   public void pushNotCheck(Product product, boolean delay) {
+        log.info("Not push at dev environment：{}, product.getName());
+   }
+}
 ```
