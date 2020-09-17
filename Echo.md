@@ -12,18 +12,6 @@ Echo是一个调用第三方服务利器，基于Spring RestTemplate，实现了
 </dependency>
 ```
 
-## 开始使用
-### 启用模块
-```java
-@EnableEcho
-@SpringBootApplication
-public class MilkomedaDemoApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(MilkomedaDemoApplication.class, args);
-    }
-}
-```
-
 ## Enable with annotation（启用模块）
 ```java
 @EnableEcho
