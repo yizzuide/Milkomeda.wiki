@@ -8,7 +8,7 @@ Pillar模块提供了各种用于拆分if/else嵌套地狱的问题，可以应�
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>3.12.1</version>
+  <version>${milkomeda-last-version}</version>
 </dependency>
 ```
 
