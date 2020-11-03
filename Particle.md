@@ -8,7 +8,7 @@ Particle是一个限制器模块，包含了去重，次数限制，布隆过滤
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>3.12.1</version>
+  <version>${milkomeda-last-version}</version>
 </dependency>
 
 <dependency>
