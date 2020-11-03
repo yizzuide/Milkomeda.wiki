@@ -8,7 +8,7 @@ Pulsar模块基于Spring MVC，提供的异步的API，以及基于`DeferedResul
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>3.12.1</version>
+  <version>${milkomeda-last-version}</version>
 </dependency>
 ```
 
