@@ -8,7 +8,7 @@ Comet模块基于Spring MVC，用于请求方法数据、业务方法数据收�
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>3.12.1</version>
+  <version>${milkomeda-last-version}</version>
 </dependency>
 ```
 
