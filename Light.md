@@ -16,7 +16,7 @@ Light提供了多级缓存的解决方案，如：L1（内存缓存）、L2（Re
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>3.12.1</version>
+  <version>${milkomeda-last-version}</version>
 </dependency>
 
 <dependency>
