@@ -8,7 +8,7 @@ Fusion具有改变方法执行的一系列功能，包含修改返回值、条�
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>3.12.1</version>
+  <version>${milkomeda-last-version}</version>
 </dependency>
 ```
 
