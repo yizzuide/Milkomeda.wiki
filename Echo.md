@@ -8,7 +8,7 @@ Echo是一个调用第三方服务利器，基于Spring RestTemplate，实现了
 <dependency>
   <groupId>com.github.yizzuide</groupId>
   <artifactId>milkomeda-spring-boot-starter</artifactId>
-  <version>3.12.1</version>
+  <version>${milkomeda-last-version}</version>
 </dependency>
 ```
 
