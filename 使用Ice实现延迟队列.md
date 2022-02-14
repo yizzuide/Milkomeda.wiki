@@ -92,10 +92,20 @@ public class JobController {
      */
     @RequestMapping("pop")
     public List<Job<Map>> pop(String topic, Integer count) {
-        if (count == null) {
-            return Collections.singletonList(ice.pop(topic));
+        List<Job<Map<String, Object>>> jobs = null;
+        try {
+            if (count == null || count < 2) {
+                jobs = Collections.singletonList(ice.pop(topic));
+                return jobs;
+            }
+            jobs = ice.pop(topic, count);
+            return jobs;
+        } finally {
+            // 标记完成，清除元数据
+            if (jobs != null) {
+                ice.finish(jobs);
+            }
         }
-        return ice.pop(topic, count);
     }
 }
 ```
